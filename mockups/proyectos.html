@@ -1,0 +1,855 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>OpenWood · Proyectos</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <link
+      rel="stylesheet"
+      href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/regular/style.css"
+    />
+    <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/bold/style.css" />
+    <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/fill/style.css" />
+    <link
+      rel="stylesheet"
+      href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/duotone/style.css"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Figtree:wght@300..900&display=swap"
+    />
+    <style type="text/tailwindcss">
+      @theme {
+        --color-background: oklch(100% 0 0);
+        --color-foreground: oklch(21% 0.006 285.885);
+        --color-card: oklch(100% 0 0);
+        --color-card-foreground: oklch(21% 0.006 285.885);
+        --color-popover: oklch(100% 0 0);
+        --color-popover-foreground: oklch(21% 0.006 285.885);
+        --color-primary: #f34700;
+        --color-primary-foreground: oklch(100% 0 0);
+        --color-secondary: oklch(96% 0 0);
+        --color-secondary-foreground: oklch(21% 0.006 285.885);
+        --color-muted: oklch(96% 0 0);
+        --color-muted-foreground: oklch(50% 0.01 285);
+        --color-accent: oklch(96% 0 0);
+        --color-accent-foreground: oklch(21% 0.006 285.885);
+        --color-destructive: oklch(50% 0.213 27.518);
+        --color-destructive-foreground: oklch(100% 0 0);
+        --color-success: #00776f;
+        --color-success-foreground: oklch(100% 0 0);
+        --color-warning: oklch(82% 0.189 84.429);
+        --color-warning-foreground: oklch(41% 0.112 45.904);
+        --color-border: oklch(92% 0 0);
+        --color-input: oklch(92% 0 0);
+        --color-ring: #f34700;
+        --radius: 0.5rem;
+      }
+    </style>
+    <style>
+      :root,
+      body,
+      html {
+        font-family:
+          "Figtree",
+          system-ui,
+          -apple-system,
+          "Segoe UI",
+          Roboto,
+          "Helvetica Neue",
+          Arial,
+          sans-serif;
+      }
+      dialog::backdrop {
+        background: rgba(0, 0, 0, 0.5);
+        backdrop-filter: blur(2px);
+      }
+      dialog[open] {
+        animation: dialogFade 0.15s ease-out;
+      }
+      @keyframes dialogFade {
+        from {
+          opacity: 0;
+          transform: translateY(8px) scale(0.98);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0) scale(1);
+        }
+      }
+      /* Arco que se dibuja desde arriba en sentido horario + check */
+      .success-check-bg {
+        transform: scale(0);
+        transform-origin: center;
+        animation: popIn 0.3s cubic-bezier(0.34, 1.56, 0.64, 1) 0.1s forwards;
+      }
+      .spinner-arc {
+        stroke-dasharray: 240;
+        stroke-dashoffset: 240;
+        transform: rotate(-90deg);
+        transform-origin: center;
+        animation: drawCircle 0.9s cubic-bezier(0.4, 0, 0.2, 1) 0.3s forwards;
+      }
+      .success-check-mark {
+        stroke-dasharray: 48;
+        stroke-dashoffset: 48;
+        animation: drawCheck 0.35s cubic-bezier(0.65, 0, 0.45, 1) 1.3s forwards;
+      }
+      .success-modal-text {
+        opacity: 0;
+        transform: translateY(8px);
+        animation: fadeUp 0.4s ease-out 1.5s forwards;
+      }
+      @keyframes popIn {
+        to {
+          transform: scale(1);
+        }
+      }
+      @keyframes drawCircle {
+        to {
+          stroke-dashoffset: 0;
+        }
+      }
+      @keyframes drawCheck {
+        to {
+          stroke-dashoffset: 0;
+        }
+      }
+      @keyframes fadeUp {
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+    </style>
+    <style>
+      /* === Transiciones entre páginas === */
+      @view-transition {
+        navigation: auto;
+      }
+      body {
+        animation: pageEnter 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+      }
+      @keyframes pageEnter {
+        from {
+          opacity: 0;
+          transform: translateY(6px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+    </style>
+  </head>
+
+  <body class="min-h-screen bg-background text-foreground antialiased">
+    <div class="flex h-screen">
+      <!-- ============== SIDEBAR ============== -->
+      <aside class="flex w-60 shrink-0 flex-col border-r border-border bg-card">
+        <div class="flex h-16 shrink-0 items-center border-b border-border px-5">
+          <a href="inicio.html" class="inline-flex items-center" aria-label="OpenWood — Inicio">
+            <img src="openwood-logo.svg" alt="OpenWood" class="h-5 w-auto" />
+          </a>
+        </div>
+
+        <nav class="flex-1 p-3">
+          <ul class="space-y-1">
+            <li>
+              <a
+                href="inicio.html"
+                class="flex items-center gap-2.5 rounded-md px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground"
+              >
+                <i class="ph ph-house text-lg"></i>
+                Inicio
+              </a>
+            </li>
+            <li>
+              <a
+                href="proyectos.html"
+                class="flex items-center gap-2.5 rounded-md bg-accent px-3 py-2 text-sm font-semibold text-accent-foreground"
+              >
+                <i class="ph-bold ph-folders text-lg"></i>
+                Proyectos
+              </a>
+            </li>
+            <li>
+              <a
+                href="clientes.html"
+                class="flex items-center gap-2.5 rounded-md px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground"
+              >
+                <i class="ph ph-users text-lg"></i>
+                Clientes
+              </a>
+            </li>
+          </ul>
+        </nav>
+
+        <div class="border-t border-border p-3">
+          <ul class="space-y-1">
+            <li>
+              <a
+                href="perfil.html"
+                class="flex items-center gap-2.5 rounded-md px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground"
+              >
+                <i class="ph ph-storefront text-lg"></i>
+                Mi taller
+              </a>
+            </li>
+            <li>
+              <a
+                href="#"
+                class="flex items-center gap-2.5 rounded-md px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground"
+              >
+                <i class="ph ph-compass text-lg"></i>
+                Tour guiado
+              </a>
+            </li>
+            <li>
+              <a
+                href="#"
+                class="flex items-center gap-2.5 rounded-md px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground"
+              >
+                <i class="ph ph-question text-lg"></i>
+                Ayuda
+              </a>
+            </li>
+          </ul>
+        </div>
+      </aside>
+
+      <!-- ============== MAIN ============== -->
+      <main class="flex flex-1 flex-col overflow-hidden bg-muted/40">
+        <!-- Top bar -->
+        <header
+          class="flex h-16 shrink-0 items-center justify-between border-b border-border bg-background px-8"
+        >
+          <div>
+            <h1 class="text-lg leading-tight font-semibold">Proyectos</h1>
+            <p class="text-xs text-muted-foreground">7 proyectos · 2 en curso</p>
+          </div>
+          <button
+            onclick="document.getElementById('newProjectModal').showModal()"
+            class="inline-flex h-9 items-center justify-center gap-2 rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
+          >
+            <i class="ph-bold ph-plus"></i>
+            Nuevo proyecto
+          </button>
+        </header>
+
+        <!-- Contenido scroll -->
+        <section class="flex-1 overflow-auto">
+          <div class="mx-auto max-w-6xl px-8 py-8">
+            <!-- Toolbar: búsqueda + filtros -->
+            <div class="mb-5 flex items-center gap-3">
+              <!-- Search -->
+              <div class="relative max-w-sm flex-1">
+                <i
+                  class="ph ph-magnifying-glass absolute top-1/2 left-3 -translate-y-1/2 text-muted-foreground"
+                ></i>
+                <input
+                  type="text"
+                  placeholder="Buscar por proyecto o cliente…"
+                  oninput="filterProjects(this.value)"
+                  class="h-10 w-full rounded-md border border-input bg-background pr-3 pl-9 text-sm placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none"
+                />
+              </div>
+
+              <!-- Filtros estado -->
+              <div
+                class="inline-flex items-center rounded-md border border-input bg-background p-0.5 text-sm"
+              >
+                <button
+                  data-filter="all"
+                  onclick="setStatusFilter('all', this)"
+                  class="filter-btn h-8 rounded-[5px] bg-accent px-3 font-medium text-accent-foreground"
+                >
+                  Todos
+                </button>
+                <button
+                  data-filter="en-curso"
+                  onclick="setStatusFilter('en-curso', this)"
+                  class="filter-btn h-8 rounded-[5px] px-3 font-medium text-muted-foreground hover:text-foreground"
+                >
+                  En curso
+                </button>
+                <button
+                  data-filter="generado"
+                  onclick="setStatusFilter('generado', this)"
+                  class="filter-btn h-8 rounded-[5px] px-3 font-medium text-muted-foreground hover:text-foreground"
+                >
+                  Presupuesto generado
+                </button>
+              </div>
+            </div>
+
+            <!-- Tabla de proyectos -->
+            <div id="projectsTable" class="overflow-hidden rounded-lg border border-border bg-card">
+              <table class="w-full text-sm">
+                <thead class="bg-muted/50">
+                  <tr class="border-b border-border">
+                    <th
+                      class="h-11 px-4 text-left align-middle text-xs font-semibold tracking-wider text-muted-foreground uppercase"
+                    >
+                      Proyecto
+                    </th>
+                    <th
+                      class="h-11 px-4 text-left align-middle text-xs font-semibold tracking-wider text-muted-foreground uppercase"
+                    >
+                      Cliente
+                    </th>
+                    <th
+                      class="h-11 px-4 text-left align-middle text-xs font-semibold tracking-wider text-muted-foreground uppercase"
+                    >
+                      Estado
+                    </th>
+                    <th
+                      class="h-11 px-4 text-left align-middle text-xs font-semibold tracking-wider text-muted-foreground uppercase"
+                    >
+                      Documento
+                    </th>
+                    <th
+                      class="h-11 px-4 text-left align-middle text-xs font-semibold tracking-wider text-muted-foreground uppercase"
+                    >
+                      Creado
+                    </th>
+                    <th
+                      class="h-11 px-4 text-right align-middle text-xs font-semibold tracking-wider text-muted-foreground uppercase"
+                    >
+                      Total
+                    </th>
+                  </tr>
+                </thead>
+                <tbody id="projectsBody">
+                  <!-- 1 · En curso · Paso 2 (Piezas) -->
+                  <tr
+                    data-status="en-curso"
+                    data-search="estantería de salón pedro garcía"
+                    onclick="window.location.href = 'lista-piezas.html'"
+                    class="cursor-pointer border-b border-border transition-colors hover:bg-muted/30"
+                  >
+                    <td class="p-4 align-middle">
+                      <div class="flex items-center gap-3">
+                        <img
+                          src="https://images.unsplash.com/photo-1567016432779-094069958ea5?w=160&q=80"
+                          alt=""
+                          class="h-10 w-10 shrink-0 rounded-md bg-muted object-cover"
+                          loading="lazy"
+                        />
+                        <div class="min-w-0">
+                          <p class="truncate font-semibold">Estantería de salón</p>
+                        </div>
+                      </div>
+                    </td>
+                    <td class="p-4 align-middle">Pedro García</td>
+                    <td class="p-4 align-middle">
+                      <span
+                        class="inline-flex items-center gap-1 rounded-md border border-primary/20 bg-primary/10 px-2 py-0.5 text-xs font-semibold text-primary"
+                      >
+                        <span class="h-1.5 w-1.5 rounded-full bg-primary"></span>
+                        En curso · Paso 2
+                      </span>
+                    </td>
+                    <td class="p-4 align-middle text-muted-foreground">—</td>
+                    <td class="p-4 align-middle text-muted-foreground tabular-nums">20 may 2026</td>
+                    <td class="p-4 text-right align-middle text-muted-foreground">—</td>
+                  </tr>
+
+                  <!-- 2 · En curso · Paso 1 (Foto) -->
+                  <tr
+                    data-status="en-curso"
+                    data-search="puerta corredera dormitorio laura ruiz"
+                    onclick="window.location.href = 'subir-foto.html'"
+                    class="cursor-pointer border-b border-border transition-colors hover:bg-muted/30"
+                  >
+                    <td class="p-4 align-middle">
+                      <div class="flex items-center gap-3">
+                        <img
+                          src="https://images.unsplash.com/photo-1493663284031-b7e3aefcae8e?w=160&q=80"
+                          alt=""
+                          class="h-10 w-10 shrink-0 rounded-md bg-muted object-cover"
+                          loading="lazy"
+                        />
+                        <div class="min-w-0">
+                          <p class="truncate font-semibold">Puerta corredera dormitorio</p>
+                        </div>
+                      </div>
+                    </td>
+                    <td class="p-4 align-middle">Laura Ruiz</td>
+                    <td class="p-4 align-middle">
+                      <span
+                        class="inline-flex items-center gap-1 rounded-md border border-primary/20 bg-primary/10 px-2 py-0.5 text-xs font-semibold text-primary"
+                      >
+                        <span class="h-1.5 w-1.5 rounded-full bg-primary"></span>
+                        En curso · Paso 1
+                      </span>
+                    </td>
+                    <td class="p-4 align-middle text-muted-foreground">—</td>
+                    <td class="p-4 align-middle text-muted-foreground tabular-nums">18 may 2026</td>
+                    <td class="p-4 text-right align-middle text-muted-foreground">—</td>
+                  </tr>
+
+                  <!-- 3 · Presupuesto generado -->
+                  <tr
+                    data-status="generado"
+                    data-search="cabecero mesitas integradas anna soler"
+                    onclick="window.location.href = 'presupuesto.html'"
+                    class="cursor-pointer border-b border-border transition-colors hover:bg-muted/30"
+                  >
+                    <td class="p-4 align-middle">
+                      <div class="flex items-center gap-3">
+                        <img
+                          src="https://images.unsplash.com/photo-1538688525198-9b88f6f53126?w=160&q=80"
+                          alt=""
+                          class="h-10 w-10 shrink-0 rounded-md bg-muted object-cover"
+                          loading="lazy"
+                        />
+                        <div class="min-w-0">
+                          <p class="truncate font-semibold">Cabecero con mesitas integradas</p>
+                        </div>
+                      </div>
+                    </td>
+                    <td class="p-4 align-middle">Anna Soler</td>
+                    <td class="p-4 align-middle">
+                      <span
+                        class="inline-flex items-center gap-1 rounded-md border border-foreground/15 bg-foreground/[0.07] px-2 py-0.5 text-xs font-semibold text-foreground"
+                      >
+                        <i class="ph-bold ph-check-circle"></i>
+                        Presupuesto generado
+                      </span>
+                    </td>
+                    <td class="p-4 align-middle">
+                      <button
+                        onclick="
+                          event.stopPropagation();
+                          showToast('Descargando Presupuesto.pdf', 'success');
+                        "
+                        class="inline-flex items-center gap-1.5 text-sm font-medium transition-colors hover:text-primary"
+                      >
+                        <i class="ph-fill ph-file-pdf text-base text-destructive"></i>
+                        Presupuesto.pdf
+                      </button>
+                    </td>
+                    <td class="p-4 align-middle text-muted-foreground tabular-nums">17 may 2026</td>
+                    <td class="p-4 text-right align-middle font-semibold tabular-nums">920 €</td>
+                  </tr>
+
+                  <!-- 4 · Presupuesto generado -->
+                  <tr
+                    data-status="generado"
+                    data-search="mesa de comedor extensible maría lópez"
+                    onclick="window.location.href = 'presupuesto.html'"
+                    class="cursor-pointer border-b border-border transition-colors hover:bg-muted/30"
+                  >
+                    <td class="p-4 align-middle">
+                      <div class="flex items-center gap-3">
+                        <img
+                          src="https://images.unsplash.com/photo-1581539250439-c96689b516dd?w=160&q=80"
+                          alt=""
+                          class="h-10 w-10 shrink-0 rounded-md bg-muted object-cover"
+                          loading="lazy"
+                        />
+                        <div class="min-w-0">
+                          <p class="truncate font-semibold">Mesa de comedor extensible</p>
+                        </div>
+                      </div>
+                    </td>
+                    <td class="p-4 align-middle">María López</td>
+                    <td class="p-4 align-middle">
+                      <span
+                        class="inline-flex items-center gap-1 rounded-md border border-foreground/15 bg-foreground/[0.07] px-2 py-0.5 text-xs font-semibold text-foreground"
+                      >
+                        <i class="ph-bold ph-check-circle"></i>
+                        Presupuesto generado
+                      </span>
+                    </td>
+                    <td class="p-4 align-middle">
+                      <button
+                        onclick="
+                          event.stopPropagation();
+                          showToast('Descargando Presupuesto.pdf', 'success');
+                        "
+                        class="inline-flex items-center gap-1.5 text-sm font-medium transition-colors hover:text-primary"
+                      >
+                        <i class="ph-fill ph-file-pdf text-base text-destructive"></i>
+                        Presupuesto.pdf
+                      </button>
+                    </td>
+                    <td class="p-4 align-middle text-muted-foreground tabular-nums">15 may 2026</td>
+                    <td class="p-4 text-right align-middle font-semibold tabular-nums">820 €</td>
+                  </tr>
+
+                  <!-- 5 · Presupuesto generado -->
+                  <tr
+                    data-status="generado"
+                    data-search="armario empotrado dormitorio juan martínez"
+                    onclick="window.location.href = 'presupuesto.html'"
+                    class="cursor-pointer border-b border-border transition-colors hover:bg-muted/30"
+                  >
+                    <td class="p-4 align-middle">
+                      <div class="flex items-center gap-3">
+                        <img
+                          src="https://images.unsplash.com/photo-1540574163026-643ea20ade25?w=160&q=80"
+                          alt=""
+                          class="h-10 w-10 shrink-0 rounded-md bg-muted object-cover"
+                          loading="lazy"
+                        />
+                        <div class="min-w-0">
+                          <p class="truncate font-semibold">Armario empotrado dormitorio</p>
+                        </div>
+                      </div>
+                    </td>
+                    <td class="p-4 align-middle">Juan Martínez</td>
+                    <td class="p-4 align-middle">
+                      <span
+                        class="inline-flex items-center gap-1 rounded-md border border-foreground/15 bg-foreground/[0.07] px-2 py-0.5 text-xs font-semibold text-foreground"
+                      >
+                        <i class="ph-bold ph-check-circle"></i>
+                        Presupuesto generado
+                      </span>
+                    </td>
+                    <td class="p-4 align-middle">
+                      <button
+                        onclick="
+                          event.stopPropagation();
+                          showToast('Descargando Presupuesto.pdf', 'success');
+                        "
+                        class="inline-flex items-center gap-1.5 text-sm font-medium transition-colors hover:text-primary"
+                      >
+                        <i class="ph-fill ph-file-pdf text-base text-destructive"></i>
+                        Presupuesto.pdf
+                      </button>
+                    </td>
+                    <td class="p-4 align-middle text-muted-foreground tabular-nums">8 may 2026</td>
+                    <td class="p-4 text-right align-middle font-semibold tabular-nums">1.450 €</td>
+                  </tr>
+
+                  <!-- 6 · Presupuesto generado -->
+                  <tr
+                    data-status="generado"
+                    data-search="mueble tv a medida pedro garcía"
+                    onclick="window.location.href = 'presupuesto.html'"
+                    class="cursor-pointer border-b border-border transition-colors hover:bg-muted/30"
+                  >
+                    <td class="p-4 align-middle">
+                      <div class="flex items-center gap-3">
+                        <img
+                          src="https://images.unsplash.com/photo-1532102235608-dc8fc689c9ab?w=160&q=80"
+                          alt=""
+                          class="h-10 w-10 shrink-0 rounded-md bg-muted object-cover"
+                          loading="lazy"
+                        />
+                        <div class="min-w-0">
+                          <p class="truncate font-semibold">Mueble de TV a medida</p>
+                        </div>
+                      </div>
+                    </td>
+                    <td class="p-4 align-middle">Pedro García</td>
+                    <td class="p-4 align-middle">
+                      <span
+                        class="inline-flex items-center gap-1 rounded-md border border-foreground/15 bg-foreground/[0.07] px-2 py-0.5 text-xs font-semibold text-foreground"
+                      >
+                        <i class="ph-bold ph-check-circle"></i>
+                        Presupuesto generado
+                      </span>
+                    </td>
+                    <td class="p-4 align-middle">
+                      <button
+                        onclick="
+                          event.stopPropagation();
+                          showToast('Descargando Presupuesto.pdf', 'success');
+                        "
+                        class="inline-flex items-center gap-1.5 text-sm font-medium transition-colors hover:text-primary"
+                      >
+                        <i class="ph-fill ph-file-pdf text-base text-destructive"></i>
+                        Presupuesto.pdf
+                      </button>
+                    </td>
+                    <td class="p-4 align-middle text-muted-foreground tabular-nums">1 may 2026</td>
+                    <td class="p-4 text-right align-middle font-semibold tabular-nums">680 €</td>
+                  </tr>
+
+                  <!-- 7 · Presupuesto generado -->
+                  <tr
+                    data-status="generado"
+                    data-search="escritorio juvenil maría lópez"
+                    onclick="window.location.href = 'presupuesto.html'"
+                    class="cursor-pointer transition-colors hover:bg-muted/30"
+                  >
+                    <td class="p-4 align-middle">
+                      <div class="flex items-center gap-3">
+                        <img
+                          src="https://images.unsplash.com/photo-1567538096630-e0c55bd6374c?w=160&q=80"
+                          alt=""
+                          class="h-10 w-10 shrink-0 rounded-md bg-muted object-cover"
+                          loading="lazy"
+                        />
+                        <div class="min-w-0">
+                          <p class="truncate font-semibold">Escritorio juvenil</p>
+                        </div>
+                      </div>
+                    </td>
+                    <td class="p-4 align-middle">María López</td>
+                    <td class="p-4 align-middle">
+                      <span
+                        class="inline-flex items-center gap-1 rounded-md border border-foreground/15 bg-foreground/[0.07] px-2 py-0.5 text-xs font-semibold text-foreground"
+                      >
+                        <i class="ph-bold ph-check-circle"></i>
+                        Presupuesto generado
+                      </span>
+                    </td>
+                    <td class="p-4 align-middle">
+                      <button
+                        onclick="
+                          event.stopPropagation();
+                          showToast('Descargando Presupuesto.pdf', 'success');
+                        "
+                        class="inline-flex items-center gap-1.5 text-sm font-medium transition-colors hover:text-primary"
+                      >
+                        <i class="ph-fill ph-file-pdf text-base text-destructive"></i>
+                        Presupuesto.pdf
+                      </button>
+                    </td>
+                    <td class="p-4 align-middle text-muted-foreground tabular-nums">22 abr 2026</td>
+                    <td class="p-4 text-right align-middle font-semibold tabular-nums">390 €</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <!-- Empty state búsqueda -->
+            <div
+              id="emptyState"
+              class="mt-4 hidden rounded-lg border border-dashed border-input bg-card/50 p-12 text-center"
+            >
+              <i class="ph-duotone ph-magnifying-glass mb-3 text-4xl text-muted-foreground"></i>
+              <p class="text-sm font-medium">No hay proyectos que coincidan</p>
+              <p class="mt-1 text-xs text-muted-foreground">
+                Prueba con otro nombre o cambia el filtro de estado.
+              </p>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <!-- ============== MODAL: Nuevo proyecto ============== -->
+    <dialog
+      id="newProjectModal"
+      class="m-auto w-full max-w-md rounded-lg border border-border bg-card p-0 text-card-foreground shadow-lg backdrop:bg-black/50"
+    >
+      <form
+        method="dialog"
+        onsubmit="
+          event.preventDefault();
+          handleProjectCreated();
+        "
+        class="flex flex-col"
+      >
+        <div class="flex items-start justify-between px-6 pt-6 pb-2">
+          <div>
+            <h2 class="text-lg font-semibold">Nuevo proyecto</h2>
+            <p class="mt-1 text-sm text-muted-foreground">
+              Ponle nombre y elige a qué cliente pertenece.
+            </p>
+          </div>
+          <button
+            type="button"
+            onclick="document.getElementById('newProjectModal').close()"
+            class="-mt-1 -mr-1 inline-flex h-8 w-8 items-center justify-center rounded-md hover:bg-accent"
+            aria-label="Cerrar"
+          >
+            <i class="ph ph-x text-lg"></i>
+          </button>
+        </div>
+
+        <div class="space-y-4 px-6 py-4">
+          <div class="space-y-1.5">
+            <label for="projectName" class="text-sm leading-none font-medium">
+              Nombre del proyecto
+            </label>
+            <input
+              id="projectName"
+              type="text"
+              placeholder="Ej. Estantería de salón"
+              required
+              class="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none"
+            />
+          </div>
+
+          <div class="space-y-1.5">
+            <label for="projectDescription" class="text-sm leading-none font-medium">
+              Descripción
+              <span class="font-normal text-muted-foreground">(opcional)</span>
+            </label>
+            <textarea
+              id="projectDescription"
+              rows="2"
+              placeholder="Ej. Estantería abierta con 4 baldas. El cliente la quiere en pino macizo barnizado mate."
+              class="flex w-full resize-none rounded-md border border-input bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none"
+            ></textarea>
+          </div>
+
+          <div class="space-y-1.5">
+            <label for="clientSelect" class="text-sm leading-none font-medium"> Cliente </label>
+            <select
+              id="clientSelect"
+              required
+              onchange="toggleNewClient(this.value)"
+              class="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none"
+            >
+              <option value="" disabled selected>Selecciona un cliente</option>
+              <option value="1">Pedro García</option>
+              <option value="2">María López</option>
+              <option value="3">Juan Martínez</option>
+              <option value="4">Laura Ruiz</option>
+              <option value="new">＋ Crear nuevo cliente…</option>
+            </select>
+          </div>
+
+          <div
+            id="newClientFields"
+            class="hidden space-y-3 rounded-md border border-dashed border-input bg-muted/30 p-3"
+          >
+            <p class="text-xs font-medium tracking-wider text-muted-foreground uppercase">
+              Nuevo cliente
+            </p>
+            <div class="space-y-1.5">
+              <label for="newClientName" class="text-sm leading-none font-medium"> Nombre </label>
+              <input
+                id="newClientName"
+                type="text"
+                placeholder="Nombre y apellido"
+                class="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none"
+              />
+            </div>
+            <div class="space-y-1.5">
+              <label for="newClientContact" class="text-sm leading-none font-medium">
+                Teléfono o email
+                <span class="font-normal text-muted-foreground">(opcional)</span>
+              </label>
+              <input
+                id="newClientContact"
+                type="text"
+                placeholder="612 345 678"
+                class="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none"
+              />
+            </div>
+          </div>
+        </div>
+
+        <div
+          class="flex items-center justify-end gap-2 border-t border-border bg-muted/30 px-6 py-4"
+        >
+          <button
+            type="button"
+            onclick="document.getElementById('newProjectModal').close()"
+            class="inline-flex h-9 items-center justify-center rounded-md border border-input bg-background px-4 text-sm font-medium transition-colors hover:bg-accent hover:text-accent-foreground"
+          >
+            Cancelar
+          </button>
+          <button
+            type="submit"
+            class="inline-flex h-9 items-center justify-center gap-2 rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
+          >
+            Crear
+            <i class="ph-bold ph-arrow-right"></i>
+          </button>
+        </div>
+      </form>
+    </dialog>
+
+    <!-- ============== MODAL: Proyecto creado (éxito) ============== -->
+    <dialog
+      id="successModal"
+      class="m-auto w-full max-w-sm rounded-lg border border-border bg-card p-0 text-card-foreground shadow-lg backdrop:bg-black/50"
+    >
+      <div class="flex flex-col items-center px-8 py-10 text-center">
+        <div class="relative mb-6 h-24 w-24">
+          <div class="success-check-bg absolute inset-0 rounded-full bg-success/10"></div>
+          <svg class="absolute inset-0 h-full w-full" viewBox="0 0 80 80" fill="none">
+            <circle cx="40" cy="40" r="38" stroke="oklch(94% 0 0)" stroke-width="4" fill="none" />
+            <circle
+              class="spinner-arc"
+              cx="40"
+              cy="40"
+              r="38"
+              stroke="#00776f"
+              stroke-width="4"
+              stroke-linecap="round"
+              fill="none"
+            />
+            <path
+              class="success-check-mark"
+              d="M25 41 L36 52 L56 30"
+              stroke="#00776f"
+              stroke-width="5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+        </div>
+        <h2 class="success-modal-text text-xl font-semibold">Proyecto creado</h2>
+      </div>
+    </dialog>
+
+    <script src="toast.js"></script>
+    <script>
+      function toggleNewClient(value) {
+        const fields = document.getElementById("newClientFields");
+        if (value === "new") fields.classList.remove("hidden");
+        else fields.classList.add("hidden");
+      }
+
+      function handleProjectCreated() {
+        document.getElementById("newProjectModal").close();
+        document.getElementById("successModal").showModal();
+        setTimeout(() => {
+          window.location.href = "subir-foto.html";
+        }, 1600);
+      }
+
+      // ====== Filtros de tabla ======
+      let currentStatus = "all";
+      let currentSearch = "";
+
+      function setStatusFilter(status, btn) {
+        currentStatus = status;
+        document.querySelectorAll(".filter-btn").forEach((b) => {
+          b.classList.remove("bg-accent", "text-accent-foreground");
+          b.classList.add("text-muted-foreground");
+        });
+        btn.classList.add("bg-accent", "text-accent-foreground");
+        btn.classList.remove("text-muted-foreground");
+        applyFilters();
+      }
+
+      function filterProjects(value) {
+        currentSearch = value.toLowerCase().trim();
+        applyFilters();
+      }
+
+      function applyFilters() {
+        const rows = document.querySelectorAll("#projectsBody tr");
+        let visible = 0;
+        rows.forEach((row) => {
+          const status = row.getAttribute("data-status");
+          const search = row.getAttribute("data-search") || "";
+          const matchesStatus = currentStatus === "all" || status === currentStatus;
+          const matchesSearch = !currentSearch || search.includes(currentSearch);
+          if (matchesStatus && matchesSearch) {
+            row.classList.remove("hidden");
+            visible++;
+          } else {
+            row.classList.add("hidden");
+          }
+        });
+        document.getElementById("emptyState").classList.toggle("hidden", visible > 0);
+        document.getElementById("projectsTable").classList.toggle("hidden", visible === 0);
+      }
+    </script>
+  </body>
+</html>

@@ -1,0 +1,2925 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>OpenWood · Lista de piezas</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <link
+      rel="stylesheet"
+      href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/regular/style.css"
+    />
+    <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/bold/style.css" />
+    <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/fill/style.css" />
+    <link
+      rel="stylesheet"
+      href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/duotone/style.css"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Figtree:wght@300..900&display=swap"
+    />
+    <style type="text/tailwindcss">
+      @theme {
+        --color-background: oklch(100% 0 0);
+        --color-foreground: oklch(21% 0.006 285.885);
+        --color-card: oklch(100% 0 0);
+        --color-card-foreground: oklch(21% 0.006 285.885);
+        --color-popover: oklch(100% 0 0);
+        --color-popover-foreground: oklch(21% 0.006 285.885);
+        --color-primary: #f34700;
+        --color-primary-foreground: oklch(100% 0 0);
+        --color-secondary: oklch(96% 0 0);
+        --color-secondary-foreground: oklch(21% 0.006 285.885);
+        --color-muted: oklch(96% 0 0);
+        --color-muted-foreground: oklch(50% 0.01 285);
+        --color-accent: oklch(96% 0 0);
+        --color-accent-foreground: oklch(21% 0.006 285.885);
+        --color-destructive: oklch(50% 0.213 27.518);
+        --color-destructive-foreground: oklch(100% 0 0);
+        --color-success: #00776f;
+        --color-success-foreground: oklch(100% 0 0);
+        --color-warning: oklch(82% 0.189 84.429);
+        --color-warning-foreground: oklch(41% 0.112 45.904);
+        --color-border: oklch(92% 0 0);
+        --color-input: oklch(92% 0 0);
+        --color-ring: #f34700;
+        --radius: 0.5rem;
+      }
+    </style>
+    <style>
+      :root,
+      body,
+      html {
+        font-family:
+          "Figtree",
+          system-ui,
+          -apple-system,
+          "Segoe UI",
+          Roboto,
+          "Helvetica Neue",
+          Arial,
+          sans-serif;
+      }
+      /* Acciones (editar/eliminar) ocultas hasta hover de la fila */
+      .actions-cell {
+        opacity: 0;
+        transition: opacity 0.15s ease;
+      }
+      tr:hover .actions-cell,
+      tr:focus-within .actions-cell {
+        opacity: 1;
+      }
+
+      dialog::backdrop {
+        background: rgba(0, 0, 0, 0.5);
+        backdrop-filter: blur(2px);
+      }
+      dialog[open] {
+        animation: dialogFade 0.15s ease-out;
+      }
+      @keyframes dialogFade {
+        from {
+          opacity: 0;
+          transform: translateY(8px) scale(0.98);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0) scale(1);
+        }
+      }
+    </style>
+    <style>
+      /* === Transiciones entre páginas === */
+      @view-transition {
+        navigation: auto;
+      }
+      body {
+        animation: pageEnter 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+      }
+      @keyframes pageEnter {
+        from {
+          opacity: 0;
+          transform: translateY(6px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+    </style>
+  </head>
+
+  <body class="min-h-screen bg-background text-foreground antialiased">
+    <div class="flex h-screen">
+      <!-- ============== SIDEBAR ============== -->
+      <aside class="flex w-60 shrink-0 flex-col border-r border-border bg-card">
+        <div class="flex h-16 shrink-0 items-center border-b border-border px-5">
+          <a href="inicio.html" class="inline-flex items-center" aria-label="OpenWood — Inicio">
+            <img src="openwood-logo.svg" alt="OpenWood" class="h-5 w-auto" />
+          </a>
+        </div>
+
+        <nav class="flex-1 p-3">
+          <ul class="space-y-1">
+            <li>
+              <a
+                href="inicio.html"
+                class="flex items-center gap-2.5 rounded-md px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground"
+              >
+                <i class="ph ph-house text-lg"></i>
+                Inicio
+              </a>
+            </li>
+            <li>
+              <a
+                href="proyectos.html"
+                class="flex items-center gap-2.5 rounded-md bg-accent px-3 py-2 text-sm font-semibold text-accent-foreground"
+              >
+                <i class="ph-bold ph-folders text-lg"></i>
+                Proyectos
+              </a>
+            </li>
+            <li>
+              <a
+                href="clientes.html"
+                class="flex items-center gap-2.5 rounded-md px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground"
+              >
+                <i class="ph ph-users text-lg"></i>
+                Clientes
+              </a>
+            </li>
+          </ul>
+        </nav>
+
+        <div class="border-t border-border p-3">
+          <ul class="space-y-1">
+            <li>
+              <a
+                href="perfil.html"
+                class="flex items-center gap-2.5 rounded-md px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground"
+              >
+                <i class="ph ph-storefront text-lg"></i>
+                Mi taller
+              </a>
+            </li>
+            <li>
+              <a
+                href="#"
+                class="flex items-center gap-2.5 rounded-md px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground"
+              >
+                <i class="ph ph-compass text-lg"></i>
+                Tour guiado
+              </a>
+            </li>
+            <li>
+              <a
+                href="#"
+                class="flex items-center gap-2.5 rounded-md px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground"
+              >
+                <i class="ph ph-question text-lg"></i>
+                Ayuda
+              </a>
+            </li>
+          </ul>
+        </div>
+      </aside>
+
+      <!-- ============== MAIN ============== -->
+      <main class="flex flex-1 flex-col overflow-hidden bg-muted/40">
+        <header
+          class="flex h-16 shrink-0 items-center justify-between border-b border-border bg-background px-8"
+        >
+          <div class="flex items-center gap-2 text-sm text-muted-foreground">
+            <a href="proyectos.html" class="hover:text-foreground">Proyectos</a>
+            <i class="ph ph-caret-right text-xs"></i>
+            <span class="font-medium text-foreground">Estantería de salón</span>
+          </div>
+          <button
+            onclick="
+              if (confirm('¿Salir del proyecto sin guardar?')) {
+                queueToast('Proyecto descartado', 'info');
+                window.location.href = 'proyectos.html';
+              }
+            "
+            class="inline-flex h-9 items-center justify-center gap-2 rounded-md border border-input bg-background px-3 text-sm font-medium transition-colors hover:bg-accent hover:text-accent-foreground"
+          >
+            <i class="ph ph-sign-out"></i>
+            Salir
+          </button>
+        </header>
+
+        <section class="flex-1 overflow-auto">
+          <div class="mx-auto max-w-6xl px-8 py-8">
+            <!-- Step indicator -->
+            <div class="mb-8">
+              <nav class="flex items-center gap-2 text-xs font-medium">
+                <span class="inline-flex items-center gap-1.5 text-muted-foreground">
+                  <span
+                    class="inline-flex h-5 w-5 items-center justify-center rounded-full bg-success text-xs text-success-foreground"
+                  >
+                    <i class="ph-bold ph-check"></i>
+                  </span>
+                  Foto
+                </span>
+                <i class="ph ph-caret-right text-muted-foreground"></i>
+                <span class="inline-flex items-center gap-1.5 text-foreground">
+                  <span
+                    class="inline-flex h-5 w-5 items-center justify-center rounded-full bg-primary text-[11px] font-bold text-primary-foreground"
+                  >
+                    2
+                  </span>
+                  Piezas
+                </span>
+                <i class="ph ph-caret-right text-muted-foreground"></i>
+                <span class="inline-flex items-center gap-1.5 text-muted-foreground">
+                  <span
+                    class="inline-flex h-5 w-5 items-center justify-center rounded-full border border-input bg-background text-[11px] font-bold"
+                  >
+                    3
+                  </span>
+                  Presupuesto
+                </span>
+              </nav>
+            </div>
+
+            <!-- Heading -->
+            <div class="mb-6">
+              <h1 class="mb-2 text-3xl font-bold tracking-tight">Lista de piezas y herrajes</h1>
+              <p class="text-base leading-relaxed text-muted-foreground">
+                Revisa cada elemento, edita lo que no encaje y añade lo que falte antes de generar
+                el presupuesto.
+              </p>
+            </div>
+
+            <!-- Tabla -->
+            <div class="mb-4 overflow-hidden rounded-lg border border-border bg-card">
+              <table class="w-full text-sm">
+                <thead class="bg-muted/50">
+                  <tr class="border-b border-border">
+                    <th
+                      class="h-11 px-4 text-left align-middle text-xs font-semibold tracking-wider text-muted-foreground uppercase"
+                    >
+                      Pieza
+                    </th>
+                    <th
+                      class="h-11 px-4 text-left align-middle text-xs font-semibold tracking-wider text-muted-foreground uppercase"
+                    >
+                      Dimensiones
+                    </th>
+                    <th
+                      class="h-11 px-4 text-left align-middle text-xs font-semibold tracking-wider text-muted-foreground uppercase"
+                    >
+                      Material
+                    </th>
+                    <th
+                      class="h-11 px-4 text-right align-middle text-xs font-semibold tracking-wider text-muted-foreground uppercase"
+                    >
+                      Uds.
+                    </th>
+                    <th
+                      class="h-11 px-4 text-right align-middle text-xs font-semibold tracking-wider text-muted-foreground uppercase"
+                    >
+                      Precio ud
+                    </th>
+                    <th
+                      class="h-11 px-4 text-right align-middle text-xs font-semibold tracking-wider text-muted-foreground uppercase"
+                    >
+                      Precio total
+                    </th>
+                    <th
+                      class="h-11 px-4 text-center align-middle text-xs font-semibold tracking-wider text-muted-foreground uppercase"
+                    >
+                      Modelo 3D
+                    </th>
+                    <th class="h-11 w-20" aria-label="Acciones"></th>
+                  </tr>
+                </thead>
+                <tbody id="piecesTableBody">
+                  <!-- Lateral izquierdo -->
+                  <tr
+                    data-kind="piece"
+                    data-shape="panel"
+                    data-w="30"
+                    data-h="180"
+                    data-t="1.8"
+                    class="border-b border-border transition-colors hover:bg-muted/30"
+                  >
+                    <td class="p-4 align-middle font-medium">
+                      <div class="flex items-center gap-2">
+                        <i
+                          class="ph ph-cube shrink-0 text-base text-muted-foreground"
+                          title="Pieza estructural"
+                        ></i>
+                        <span>Lateral izquierdo</span>
+                      </div>
+                    </td>
+                    <td class="p-4 align-middle text-muted-foreground tabular-nums">
+                      180 × 30 × 1.8 cm
+                    </td>
+                    <td class="p-4 align-middle">Pino macizo</td>
+                    <td class="p-4 text-right align-middle tabular-nums">1</td>
+                    <td class="p-4 text-right align-middle text-muted-foreground tabular-nums">
+                      36,00 €
+                    </td>
+                    <td class="p-4 text-right align-middle font-semibold tabular-nums">36,00 €</td>
+                    <td class="model3d-cell p-4 text-center align-middle">
+                      <div class="inline-flex items-center justify-center gap-1">
+                        <button
+                          onclick="viewModel3D(this)"
+                          class="inline-flex h-8 w-8 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+                          title="Ver modelo 3D"
+                          aria-label="Ver modelo 3D"
+                        >
+                          <i class="ph ph-eye text-base"></i>
+                        </button>
+                        <button
+                          onclick="downloadModel3D(this)"
+                          class="inline-flex h-8 w-8 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+                          title="Descargar .glb"
+                          aria-label="Descargar modelo 3D"
+                        >
+                          <i class="ph ph-download-simple text-base"></i>
+                        </button>
+                      </div>
+                    </td>
+                    <td class="actions-cell p-4 align-middle">
+                      <div class="flex justify-end gap-1">
+                        <button
+                          onclick="openEditPiece(this)"
+                          class="inline-flex h-8 w-8 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+                          aria-label="Editar"
+                          title="Editar"
+                        >
+                          <i class="ph ph-pencil-simple text-base"></i>
+                        </button>
+                        <button
+                          onclick="askDeletePiece(this)"
+                          class="inline-flex h-8 w-8 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive"
+                          aria-label="Eliminar"
+                          title="Eliminar"
+                        >
+                          <i class="ph ph-trash text-base"></i>
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+
+                  <!-- Lateral derecho -->
+                  <tr
+                    data-kind="piece"
+                    data-shape="panel"
+                    data-w="30"
+                    data-h="180"
+                    data-t="1.8"
+                    class="border-b border-border transition-colors hover:bg-muted/30"
+                  >
+                    <td class="p-4 align-middle font-medium">
+                      <div class="flex items-center gap-2">
+                        <i
+                          class="ph ph-cube shrink-0 text-base text-muted-foreground"
+                          title="Pieza estructural"
+                        ></i>
+                        <span>Lateral derecho</span>
+                      </div>
+                    </td>
+                    <td class="p-4 align-middle text-muted-foreground tabular-nums">
+                      180 × 30 × 1.8 cm
+                    </td>
+                    <td class="p-4 align-middle">Pino macizo</td>
+                    <td class="p-4 text-right align-middle tabular-nums">1</td>
+                    <td class="p-4 text-right align-middle text-muted-foreground tabular-nums">
+                      36,00 €
+                    </td>
+                    <td class="p-4 text-right align-middle font-semibold tabular-nums">36,00 €</td>
+                    <td class="model3d-cell p-4 text-center align-middle">
+                      <div class="inline-flex items-center justify-center gap-1">
+                        <button
+                          onclick="viewModel3D(this)"
+                          class="inline-flex h-8 w-8 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+                          title="Ver modelo 3D"
+                          aria-label="Ver modelo 3D"
+                        >
+                          <i class="ph ph-eye text-base"></i>
+                        </button>
+                        <button
+                          onclick="downloadModel3D(this)"
+                          class="inline-flex h-8 w-8 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+                          title="Descargar .glb"
+                          aria-label="Descargar modelo 3D"
+                        >
+                          <i class="ph ph-download-simple text-base"></i>
+                        </button>
+                      </div>
+                    </td>
+                    <td class="actions-cell p-4 align-middle">
+                      <div class="flex justify-end gap-1">
+                        <button
+                          onclick="openEditPiece(this)"
+                          class="inline-flex h-8 w-8 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+                          aria-label="Editar"
+                          title="Editar"
+                        >
+                          <i class="ph ph-pencil-simple text-base"></i>
+                        </button>
+                        <button
+                          onclick="askDeletePiece(this)"
+                          class="inline-flex h-8 w-8 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive"
+                          aria-label="Eliminar"
+                          title="Eliminar"
+                        >
+                          <i class="ph ph-trash text-base"></i>
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+
+                  <!-- Balda -->
+                  <tr
+                    data-kind="piece"
+                    data-shape="panel"
+                    data-w="80"
+                    data-h="30"
+                    data-t="1.8"
+                    class="border-b border-border transition-colors hover:bg-muted/30"
+                  >
+                    <td class="p-4 align-middle font-medium">
+                      <div class="flex items-center gap-2">
+                        <i
+                          class="ph ph-cube shrink-0 text-base text-muted-foreground"
+                          title="Pieza estructural"
+                        ></i>
+                        <span>Balda</span>
+                      </div>
+                    </td>
+                    <td class="p-4 align-middle text-muted-foreground tabular-nums">
+                      80 × 30 × 1.8 cm
+                    </td>
+                    <td class="p-4 align-middle">Pino macizo</td>
+                    <td class="p-4 text-right align-middle tabular-nums">4</td>
+                    <td class="p-4 text-right align-middle text-muted-foreground tabular-nums">
+                      18,00 €
+                    </td>
+                    <td class="p-4 text-right align-middle font-semibold tabular-nums">72,00 €</td>
+                    <td class="model3d-cell p-4 text-center align-middle">
+                      <div class="inline-flex items-center justify-center gap-1">
+                        <button
+                          onclick="viewModel3D(this)"
+                          class="inline-flex h-8 w-8 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+                          title="Ver modelo 3D"
+                          aria-label="Ver modelo 3D"
+                        >
+                          <i class="ph ph-eye text-base"></i>
+                        </button>
+                        <button
+                          onclick="downloadModel3D(this)"
+                          class="inline-flex h-8 w-8 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+                          title="Descargar .glb"
+                          aria-label="Descargar modelo 3D"
+                        >
+                          <i class="ph ph-download-simple text-base"></i>
+                        </button>
+                      </div>
+                    </td>
+                    <td class="actions-cell p-4 align-middle">
+                      <div class="flex justify-end gap-1">
+                        <button
+                          onclick="openEditPiece(this)"
+                          class="inline-flex h-8 w-8 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+                          aria-label="Editar"
+                          title="Editar"
+                        >
+                          <i class="ph ph-pencil-simple text-base"></i>
+                        </button>
+                        <button
+                          onclick="askDeletePiece(this)"
+                          class="inline-flex h-8 w-8 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive"
+                          aria-label="Eliminar"
+                          title="Eliminar"
+                        >
+                          <i class="ph ph-trash text-base"></i>
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+
+                  <!-- Trasero -->
+                  <tr
+                    data-kind="piece"
+                    data-shape="panel"
+                    data-w="80"
+                    data-h="178"
+                    data-t="0.6"
+                    class="border-b border-border transition-colors hover:bg-muted/30"
+                  >
+                    <td class="p-4 align-middle font-medium">
+                      <div class="flex items-center gap-2">
+                        <i
+                          class="ph ph-cube shrink-0 text-base text-muted-foreground"
+                          title="Pieza estructural"
+                        ></i>
+                        <span>Trasero</span>
+                      </div>
+                    </td>
+                    <td class="p-4 align-middle text-muted-foreground tabular-nums">
+                      178 × 80 × 0.6 cm
+                    </td>
+                    <td class="p-4 align-middle">Contrachapado</td>
+                    <td class="p-4 text-right align-middle tabular-nums">1</td>
+                    <td class="p-4 text-right align-middle text-muted-foreground tabular-nums">
+                      28,00 €
+                    </td>
+                    <td class="p-4 text-right align-middle font-semibold tabular-nums">28,00 €</td>
+                    <td class="model3d-cell p-4 text-center align-middle">
+                      <div class="inline-flex items-center justify-center gap-1">
+                        <button
+                          onclick="viewModel3D(this)"
+                          class="inline-flex h-8 w-8 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+                          title="Ver modelo 3D"
+                          aria-label="Ver modelo 3D"
+                        >
+                          <i class="ph ph-eye text-base"></i>
+                        </button>
+                        <button
+                          onclick="downloadModel3D(this)"
+                          class="inline-flex h-8 w-8 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+                          title="Descargar .glb"
+                          aria-label="Descargar modelo 3D"
+                        >
+                          <i class="ph ph-download-simple text-base"></i>
+                        </button>
+                      </div>
+                    </td>
+                    <td class="actions-cell p-4 align-middle">
+                      <div class="flex justify-end gap-1">
+                        <button
+                          onclick="openEditPiece(this)"
+                          class="inline-flex h-8 w-8 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+                          aria-label="Editar"
+                          title="Editar"
+                        >
+                          <i class="ph ph-pencil-simple text-base"></i>
+                        </button>
+                        <button
+                          onclick="askDeletePiece(this)"
+                          class="inline-flex h-8 w-8 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive"
+                          aria-label="Eliminar"
+                          title="Eliminar"
+                        >
+                          <i class="ph ph-trash text-base"></i>
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+
+                  <!-- Pata redonda -->
+                  <tr
+                    data-kind="piece"
+                    data-shape="cylinder"
+                    data-d="5"
+                    data-h="80"
+                    class="border-b border-border transition-colors hover:bg-muted/30"
+                  >
+                    <td class="p-4 align-middle font-medium">
+                      <div class="flex items-center gap-2">
+                        <i
+                          class="ph ph-cube shrink-0 text-base text-muted-foreground"
+                          title="Pieza estructural"
+                        ></i>
+                        <span>Pata redonda</span>
+                      </div>
+                    </td>
+                    <td class="p-4 align-middle text-muted-foreground tabular-nums">Ø 5 × 80 cm</td>
+                    <td class="p-4 align-middle">Pino macizo</td>
+                    <td class="p-4 text-right align-middle tabular-nums">4</td>
+                    <td class="p-4 text-right align-middle text-muted-foreground tabular-nums">
+                      7,50 €
+                    </td>
+                    <td class="p-4 text-right align-middle font-semibold tabular-nums">30,00 €</td>
+                    <td class="model3d-cell p-4 text-center align-middle">
+                      <div class="inline-flex items-center justify-center gap-1">
+                        <button
+                          onclick="viewModel3D(this)"
+                          class="inline-flex h-8 w-8 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+                          title="Ver modelo 3D"
+                          aria-label="Ver modelo 3D"
+                        >
+                          <i class="ph ph-eye text-base"></i>
+                        </button>
+                        <button
+                          onclick="downloadModel3D(this)"
+                          class="inline-flex h-8 w-8 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+                          title="Descargar .glb"
+                          aria-label="Descargar modelo 3D"
+                        >
+                          <i class="ph ph-download-simple text-base"></i>
+                        </button>
+                      </div>
+                    </td>
+                    <td class="actions-cell p-4 align-middle">
+                      <div class="flex justify-end gap-1">
+                        <button
+                          onclick="openEditPiece(this)"
+                          class="inline-flex h-8 w-8 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+                          aria-label="Editar"
+                          title="Editar"
+                        >
+                          <i class="ph ph-pencil-simple text-base"></i>
+                        </button>
+                        <button
+                          onclick="askDeletePiece(this)"
+                          class="inline-flex h-8 w-8 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive"
+                          aria-label="Eliminar"
+                          title="Eliminar"
+                        >
+                          <i class="ph ph-trash text-base"></i>
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+
+                  <!-- ===== Ferretería ===== -->
+                  <!-- Tornillos -->
+                  <tr
+                    data-kind="hardware"
+                    data-shape="hardware-screw"
+                    class="border-b border-border bg-muted/20 transition-colors hover:bg-muted/30"
+                  >
+                    <td class="p-4 align-middle font-medium">
+                      <div class="flex items-center gap-2">
+                        <i
+                          class="ph ph-wrench shrink-0 text-base text-muted-foreground"
+                          title="Herraje"
+                        ></i>
+                        <span>Tornillos 4 × 40 mm</span>
+                      </div>
+                    </td>
+                    <td class="p-4 align-middle text-muted-foreground">—</td>
+                    <td class="p-4 align-middle">Acero</td>
+                    <td class="p-4 text-right align-middle tabular-nums">24</td>
+                    <td class="p-4 text-right align-middle text-muted-foreground tabular-nums">
+                      0,15 €
+                    </td>
+                    <td class="p-4 text-right align-middle font-semibold tabular-nums">3,60 €</td>
+                    <td class="p-4 text-center align-middle text-sm text-muted-foreground">—</td>
+                    <td class="actions-cell p-4 align-middle">
+                      <div class="flex justify-end gap-1">
+                        <button
+                          onclick="openEditPiece(this)"
+                          class="inline-flex h-8 w-8 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+                          aria-label="Editar"
+                          title="Editar"
+                        >
+                          <i class="ph ph-pencil-simple text-base"></i>
+                        </button>
+                        <button
+                          onclick="askDeletePiece(this)"
+                          class="inline-flex h-8 w-8 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive"
+                          aria-label="Eliminar"
+                          title="Eliminar"
+                        >
+                          <i class="ph ph-trash text-base"></i>
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+
+                  <!-- Escuadras -->
+                  <tr
+                    data-kind="hardware"
+                    data-shape="hardware-bracket"
+                    class="border-b border-border bg-muted/20 transition-colors hover:bg-muted/30"
+                  >
+                    <td class="p-4 align-middle font-medium">
+                      <div class="flex items-center gap-2">
+                        <i
+                          class="ph ph-wrench shrink-0 text-base text-muted-foreground"
+                          title="Herraje"
+                        ></i>
+                        <span>Escuadras de refuerzo</span>
+                      </div>
+                    </td>
+                    <td class="p-4 align-middle text-muted-foreground">—</td>
+                    <td class="p-4 align-middle">Acero galvanizado</td>
+                    <td class="p-4 text-right align-middle tabular-nums">8</td>
+                    <td class="p-4 text-right align-middle text-muted-foreground tabular-nums">
+                      1,25 €
+                    </td>
+                    <td class="p-4 text-right align-middle font-semibold tabular-nums">10,00 €</td>
+                    <td class="p-4 text-center align-middle text-sm text-muted-foreground">—</td>
+                    <td class="actions-cell p-4 align-middle">
+                      <div class="flex justify-end gap-1">
+                        <button
+                          onclick="openEditPiece(this)"
+                          class="inline-flex h-8 w-8 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+                          aria-label="Editar"
+                          title="Editar"
+                        >
+                          <i class="ph ph-pencil-simple text-base"></i>
+                        </button>
+                        <button
+                          onclick="askDeletePiece(this)"
+                          class="inline-flex h-8 w-8 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive"
+                          aria-label="Eliminar"
+                          title="Eliminar"
+                        >
+                          <i class="ph ph-trash text-base"></i>
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+
+                  <!-- Tarugos -->
+                  <tr
+                    data-kind="hardware"
+                    data-shape="hardware-dowel"
+                    class="bg-muted/20 transition-colors hover:bg-muted/30"
+                  >
+                    <td class="p-4 align-middle font-medium">
+                      <div class="flex items-center gap-2">
+                        <i
+                          class="ph ph-wrench shrink-0 text-base text-muted-foreground"
+                          title="Herraje"
+                        ></i>
+                        <span>Tarugos de madera Ø 8 mm</span>
+                      </div>
+                    </td>
+                    <td class="p-4 align-middle text-muted-foreground">—</td>
+                    <td class="p-4 align-middle">Madera de haya</td>
+                    <td class="p-4 text-right align-middle tabular-nums">16</td>
+                    <td class="p-4 text-right align-middle text-muted-foreground tabular-nums">
+                      0,10 €
+                    </td>
+                    <td class="p-4 text-right align-middle font-semibold tabular-nums">1,60 €</td>
+                    <td class="p-4 text-center align-middle text-sm text-muted-foreground">—</td>
+                    <td class="actions-cell p-4 align-middle">
+                      <div class="flex justify-end gap-1">
+                        <button
+                          onclick="openEditPiece(this)"
+                          class="inline-flex h-8 w-8 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+                          aria-label="Editar"
+                          title="Editar"
+                        >
+                          <i class="ph ph-pencil-simple text-base"></i>
+                        </button>
+                        <button
+                          onclick="askDeletePiece(this)"
+                          class="inline-flex h-8 w-8 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive"
+                          aria-label="Eliminar"
+                          title="Eliminar"
+                        >
+                          <i class="ph ph-trash text-base"></i>
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <!-- + Añadir pieza -->
+            <button
+              onclick="openAddPieceModal()"
+              class="mb-6 inline-flex h-14 w-full items-center justify-center gap-2 rounded-md border border-dashed border-input bg-card text-sm font-semibold transition-colors hover:bg-accent"
+            >
+              <i class="ph-bold ph-plus"></i> Añadir pieza o herraje
+            </button>
+
+            <!-- Card: Generar planos -->
+            <div class="mb-3 flex items-center gap-5 rounded-lg border border-border bg-card p-5">
+              <div
+                class="flex h-14 w-14 shrink-0 items-center justify-center rounded-md bg-primary/10"
+              >
+                <i class="ph-duotone ph-printer text-2xl text-primary"></i>
+              </div>
+              <div class="min-w-0 flex-1">
+                <h3 class="mb-1 text-base font-semibold">Generar planos</h3>
+                <p class="text-sm leading-relaxed text-muted-foreground">
+                  Crea los planos de corte de cada pieza con cotas y plantillas, listos para el
+                  taller. Opcional: puedes generar el presupuesto sin pasar por este paso.
+                </p>
+              </div>
+              <button
+                onclick="document.getElementById('planosModal').showModal()"
+                class="inline-flex h-10 shrink-0 items-center justify-center gap-2 rounded-md border border-input bg-background px-4 text-sm font-medium transition-colors hover:bg-accent"
+              >
+                <i class="ph-bold ph-printer"></i>
+                Generar planos
+              </button>
+            </div>
+
+            <!-- Card: Asistente OpenWood -->
+            <div class="mb-6 flex items-center gap-5 rounded-lg border border-border bg-card p-5">
+              <div
+                class="flex h-14 w-14 shrink-0 items-center justify-center rounded-md bg-primary/10"
+              >
+                <i class="ph-duotone ph-chat-circle-dots text-2xl text-primary"></i>
+              </div>
+              <div class="min-w-0 flex-1">
+                <h3 class="mb-1 text-base font-semibold">Asistente de carpintería</h3>
+                <p class="text-sm leading-relaxed text-muted-foreground">
+                  Pregunta dudas sobre materiales, herrajes, técnicas o equivalencias (¿me sirve M8
+                  si no tengo M6?).
+                  <span class="font-medium text-foreground">Solo aconseja</span>, no edita tus
+                  piezas.
+                </p>
+              </div>
+              <button
+                onclick="openChatbot()"
+                class="inline-flex h-10 shrink-0 items-center justify-center gap-2 rounded-md border border-input bg-background px-4 text-sm font-medium transition-colors hover:bg-accent"
+              >
+                <i class="ph-bold ph-chat-circle-dots"></i>
+                Abrir asistente
+              </button>
+            </div>
+
+            <!-- Info alert -->
+            <div
+              class="rounded-lg border border-border bg-muted/50 p-4 text-sm text-muted-foreground"
+            >
+              <div class="flex items-start gap-2.5">
+                <i class="ph ph-info mt-0.5 shrink-0 text-lg"></i>
+                <p class="leading-relaxed">
+                  La IA propone, tú decides. Puedes editar medidas, material o cantidad de cualquier
+                  pieza pulsando
+                  <span class="font-semibold">«Editar»</span>, o añadir las que falten.
+                </p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Bottom bar -->
+        <footer
+          class="flex h-20 shrink-0 items-center gap-3 border-t border-border bg-background px-8"
+        >
+          <button
+            onclick="window.location.href = 'subir-foto.html'"
+            class="inline-flex h-10 items-center justify-center gap-2 rounded-md border border-input bg-background px-4 text-sm font-medium transition-colors hover:bg-accent"
+          >
+            <i class="ph-bold ph-arrow-left"></i>
+            Volver a la foto
+          </button>
+          <div class="flex-1 text-center text-sm text-muted-foreground">
+            5 piezas · 3 herrajes ·
+            <span class="font-semibold text-foreground tabular-nums">217,20 €</span>
+            en materiales
+          </div>
+          <button
+            onclick="window.location.href = 'presupuesto.html'"
+            class="inline-flex h-10 items-center justify-center gap-2 rounded-md bg-primary px-6 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
+          >
+            Generar presupuesto
+            <i class="ph-bold ph-arrow-right"></i>
+          </button>
+        </footer>
+      </main>
+    </div>
+
+    <!-- ============== MODAL: Vista 3D ============== -->
+    <dialog
+      id="model3DModal"
+      class="m-auto w-full max-w-2xl rounded-lg border border-border bg-card p-0 text-card-foreground shadow-lg backdrop:bg-black/50"
+    >
+      <!-- Estado 1: Generando -->
+      <div id="model3DLoading" class="flex flex-col items-center px-8 py-12 text-center">
+        <div class="relative mb-6 h-20 w-20">
+          <svg
+            class="absolute inset-0 h-full w-full animate-spin"
+            viewBox="0 0 80 80"
+            fill="none"
+            style="animation-duration: 1.6s"
+          >
+            <circle cx="40" cy="40" r="36" stroke="oklch(96% 0 0)" stroke-width="3" />
+            <circle
+              cx="40"
+              cy="40"
+              r="36"
+              stroke="#f34700"
+              stroke-width="3"
+              stroke-dasharray="60 200"
+              stroke-linecap="round"
+            />
+          </svg>
+          <div class="absolute inset-0 flex items-center justify-center">
+            <i class="ph-duotone ph-cube text-3xl text-primary"></i>
+          </div>
+        </div>
+        <h2 class="mb-1 text-xl font-semibold">Generando modelo 3D</h2>
+        <p
+          id="model3DLoadingMsg"
+          class="mb-6 text-sm text-muted-foreground transition-opacity duration-200"
+        >
+          Montando las piezas en el espacio…
+        </p>
+        <div class="w-full max-w-xs">
+          <div class="h-1.5 w-full overflow-hidden rounded-full bg-muted">
+            <div
+              id="model3DProgress"
+              class="h-full rounded-full bg-primary transition-all duration-200"
+              style="width: 0%"
+            ></div>
+          </div>
+          <p
+            id="model3DProgressLabel"
+            class="mt-2 text-right text-xs text-muted-foreground tabular-nums"
+          >
+            0%
+          </p>
+        </div>
+      </div>
+
+      <!-- Estado 2: Preview · grid de piezas individuales -->
+      <div id="model3DPreview" class="hidden">
+        <header class="flex items-center justify-between border-b border-border px-6 py-4">
+          <div class="min-w-0">
+            <h2 class="text-lg font-semibold">Modelos 3D de las piezas</h2>
+            <p class="mt-0.5 text-xs text-muted-foreground">
+              Estantería de salón · 5 tipos · 11 unidades en total
+            </p>
+          </div>
+          <button
+            type="button"
+            onclick="document.getElementById('model3DModal').close()"
+            class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md hover:bg-accent"
+            aria-label="Cerrar"
+          >
+            <i class="ph ph-x text-lg"></i>
+          </button>
+        </header>
+
+        <!-- Grid de piezas -->
+        <div class="overflow-auto bg-muted/30 p-5" style="max-height: 60vh">
+          <div id="piecesGrid" class="grid grid-cols-2 gap-3 md:grid-cols-3"></div>
+        </div>
+
+        <!-- Footer acciones -->
+        <footer
+          class="flex items-center justify-between gap-2 border-t border-border bg-muted/30 px-6 py-4"
+        >
+          <p class="text-xs text-muted-foreground">
+            <i class="ph ph-info align-[-2px]"></i>
+            Cada pieza modelada con sus medidas reales. Los planos 2D se generarán con la propuesta
+            final.
+          </p>
+          <div class="flex shrink-0 items-center gap-2">
+            <button
+              onclick="showToast('Piezas descargadas (.glb)', 'success')"
+              class="inline-flex h-9 items-center justify-center gap-2 rounded-md border border-input bg-background px-4 text-sm font-medium transition-colors hover:bg-accent"
+            >
+              <i class="ph ph-download-simple"></i>
+              Descargar todo
+            </button>
+            <button
+              onclick="document.getElementById('model3DModal').close()"
+              class="inline-flex h-9 items-center justify-center rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
+            >
+              Cerrar
+            </button>
+          </div>
+        </footer>
+      </div>
+    </dialog>
+
+    <!-- ============== MODAL: Generar planos · selección ============== -->
+    <dialog
+      id="planosModal"
+      class="m-auto w-full max-w-md rounded-lg border border-border bg-card p-0 text-card-foreground shadow-lg backdrop:bg-black/50"
+    >
+      <header class="flex items-start justify-between px-6 pt-6 pb-2">
+        <div>
+          <h2 class="text-lg font-semibold">Generar planos de corte</h2>
+          <p class="mt-1 text-sm text-muted-foreground">
+            Elige las piezas a incluir. Por cada una se generará un PDF con cotas y plantilla.
+          </p>
+        </div>
+        <button
+          type="button"
+          onclick="document.getElementById('planosModal').close()"
+          class="-mt-1 -mr-1 inline-flex h-8 w-8 items-center justify-center rounded-md hover:bg-accent"
+          aria-label="Cerrar"
+        >
+          <i class="ph ph-x text-lg"></i>
+        </button>
+      </header>
+
+      <div class="px-6 py-3">
+        <!-- Seleccionar todo -->
+        <label
+          class="mb-2 flex cursor-pointer items-center gap-2.5 rounded-md bg-muted/40 px-3 py-2.5"
+        >
+          <input
+            type="checkbox"
+            id="selectAllPlanos"
+            checked
+            onchange="togglePlanosAll(this)"
+            class="h-4 w-4 cursor-pointer accent-primary"
+          />
+          <span class="text-sm font-semibold">Seleccionar todas</span>
+        </label>
+
+        <!-- Lista de piezas seleccionables -->
+        <ul id="planosList" class="space-y-1">
+          <li>
+            <label
+              class="flex cursor-pointer items-center justify-between gap-3 rounded-md px-3 py-2.5 hover:bg-muted/40"
+            >
+              <span class="flex items-center gap-2.5">
+                <input
+                  type="checkbox"
+                  checked
+                  data-piece="Lateral izquierdo"
+                  onchange="syncSelectAll()"
+                  class="planos-check h-4 w-4 cursor-pointer accent-primary"
+                />
+                <i class="ph ph-cube text-muted-foreground"></i>
+                <span class="text-sm">Lateral izquierdo</span>
+              </span>
+              <span class="text-xs text-muted-foreground tabular-nums">× 1</span>
+            </label>
+          </li>
+          <li>
+            <label
+              class="flex cursor-pointer items-center justify-between gap-3 rounded-md px-3 py-2.5 hover:bg-muted/40"
+            >
+              <span class="flex items-center gap-2.5">
+                <input
+                  type="checkbox"
+                  checked
+                  data-piece="Lateral derecho"
+                  onchange="syncSelectAll()"
+                  class="planos-check h-4 w-4 cursor-pointer accent-primary"
+                />
+                <i class="ph ph-cube text-muted-foreground"></i>
+                <span class="text-sm">Lateral derecho</span>
+              </span>
+              <span class="text-xs text-muted-foreground tabular-nums">× 1</span>
+            </label>
+          </li>
+          <li>
+            <label
+              class="flex cursor-pointer items-center justify-between gap-3 rounded-md px-3 py-2.5 hover:bg-muted/40"
+            >
+              <span class="flex items-center gap-2.5">
+                <input
+                  type="checkbox"
+                  checked
+                  data-piece="Balda"
+                  onchange="syncSelectAll()"
+                  class="planos-check h-4 w-4 cursor-pointer accent-primary"
+                />
+                <i class="ph ph-cube text-muted-foreground"></i>
+                <span class="text-sm">Balda</span>
+              </span>
+              <span class="text-xs text-muted-foreground tabular-nums">× 4</span>
+            </label>
+          </li>
+          <li>
+            <label
+              class="flex cursor-pointer items-center justify-between gap-3 rounded-md px-3 py-2.5 hover:bg-muted/40"
+            >
+              <span class="flex items-center gap-2.5">
+                <input
+                  type="checkbox"
+                  checked
+                  data-piece="Trasero"
+                  onchange="syncSelectAll()"
+                  class="planos-check h-4 w-4 cursor-pointer accent-primary"
+                />
+                <i class="ph ph-cube text-muted-foreground"></i>
+                <span class="text-sm">Trasero</span>
+              </span>
+              <span class="text-xs text-muted-foreground tabular-nums">× 1</span>
+            </label>
+          </li>
+          <li>
+            <label
+              class="flex cursor-pointer items-center justify-between gap-3 rounded-md px-3 py-2.5 hover:bg-muted/40"
+            >
+              <span class="flex items-center gap-2.5">
+                <input
+                  type="checkbox"
+                  checked
+                  data-piece="Pata redonda"
+                  onchange="syncSelectAll()"
+                  class="planos-check h-4 w-4 cursor-pointer accent-primary"
+                />
+                <i class="ph ph-cube text-muted-foreground"></i>
+                <span class="text-sm">Pata redonda</span>
+              </span>
+              <span class="text-xs text-muted-foreground tabular-nums">× 4</span>
+            </label>
+          </li>
+        </ul>
+
+        <p class="mt-3 px-3 text-xs text-muted-foreground">
+          <i class="ph ph-info align-[-2px]"></i>
+          Los herrajes no necesitan plano de corte.
+        </p>
+      </div>
+
+      <footer
+        class="flex items-center justify-between gap-2 border-t border-border bg-muted/30 px-6 py-4"
+      >
+        <span id="planosCount" class="text-xs text-muted-foreground"> 5 piezas seleccionadas </span>
+        <div class="flex gap-2">
+          <button
+            type="button"
+            onclick="document.getElementById('planosModal').close()"
+            class="inline-flex h-9 items-center justify-center rounded-md border border-input bg-background px-4 text-sm font-medium transition-colors hover:bg-accent"
+          >
+            Cancelar
+          </button>
+          <button
+            type="button"
+            onclick="startGeneratingPlanos()"
+            class="inline-flex h-9 items-center justify-center gap-2 rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
+          >
+            <i class="ph-bold ph-printer"></i>
+            Generar planos
+          </button>
+        </div>
+      </footer>
+    </dialog>
+
+    <!-- ============== MODAL: Generando planos (loading) ============== -->
+    <dialog
+      id="planosLoadingModal"
+      class="m-auto w-full max-w-md rounded-lg border border-border bg-card p-0 text-card-foreground shadow-lg backdrop:bg-black/50"
+    >
+      <div class="flex flex-col items-center px-8 py-10 text-center">
+        <div class="relative mb-6 h-20 w-20">
+          <svg
+            class="absolute inset-0 h-full w-full animate-spin"
+            viewBox="0 0 80 80"
+            fill="none"
+            style="animation-duration: 1.6s"
+          >
+            <circle cx="40" cy="40" r="36" stroke="oklch(96% 0 0)" stroke-width="3" />
+            <circle
+              cx="40"
+              cy="40"
+              r="36"
+              stroke="#f34700"
+              stroke-width="3"
+              stroke-dasharray="60 200"
+              stroke-linecap="round"
+            />
+          </svg>
+          <div class="absolute inset-0 flex items-center justify-center">
+            <i class="ph-duotone ph-printer text-3xl text-primary"></i>
+          </div>
+        </div>
+        <h2 class="mb-1 text-xl font-semibold">Generando planos</h2>
+        <p
+          id="planosLoadingMsg"
+          class="mb-6 min-h-[1.25rem] text-sm text-muted-foreground transition-opacity duration-200"
+        >
+          Calculando cotas…
+        </p>
+        <div class="w-full max-w-xs">
+          <div class="h-1.5 w-full overflow-hidden rounded-full bg-muted">
+            <div
+              id="planosProgress"
+              class="h-full rounded-full bg-primary transition-all duration-200"
+              style="width: 0%"
+            ></div>
+          </div>
+        </div>
+      </div>
+    </dialog>
+
+    <!-- ============== MODAL: Ver modelo 3D de UNA pieza ============== -->
+    <dialog
+      id="viewSingleModelModal"
+      class="m-auto w-full max-w-md rounded-lg border border-border bg-card p-0 text-card-foreground shadow-lg backdrop:bg-black/50"
+    >
+      <header class="flex items-start justify-between gap-3 px-5 pt-5 pb-3">
+        <div class="min-w-0">
+          <h2 id="viewSingleModelTitle" class="truncate text-base leading-tight font-semibold">
+            Modelo 3D
+          </h2>
+          <p
+            id="viewSingleModelSubtitle"
+            class="mt-1 truncate text-xs text-muted-foreground tabular-nums"
+          >
+            —
+          </p>
+        </div>
+        <button
+          type="button"
+          onclick="document.getElementById('viewSingleModelModal').close()"
+          class="-mt-1 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md hover:bg-accent"
+          aria-label="Cerrar"
+        >
+          <i class="ph ph-x text-base"></i>
+        </button>
+      </header>
+
+      <!-- Viewport · aspect 4:3 con marco sutil -->
+      <div
+        class="relative mx-5 aspect-[4/3] overflow-hidden rounded-md border border-border bg-muted/30"
+        id="viewSingleModelStage"
+      >
+        <div
+          id="viewSingleModelContent"
+          class="absolute inset-0 flex items-center justify-center p-6"
+        ></div>
+      </div>
+
+      <footer class="flex items-center justify-end px-5 pt-3 pb-5">
+        <button
+          type="button"
+          id="viewSingleModelDownload"
+          onclick="downloadCurrentSingleModel()"
+          class="inline-flex h-9 items-center justify-center gap-2 rounded-md border border-input bg-background px-4 text-sm font-medium transition-colors hover:bg-accent"
+        >
+          <i class="ph ph-download-simple"></i>
+          Descargar .glb
+        </button>
+      </footer>
+    </dialog>
+
+    <!-- ============== MODAL: Añadir pieza (con paso de tipo) ============== -->
+    <dialog
+      id="addPieceModal"
+      class="m-auto w-full max-w-lg rounded-lg border border-border bg-card p-0 text-card-foreground shadow-lg backdrop:bg-black/50"
+    >
+      <header class="flex items-start justify-between px-6 pt-6 pb-2">
+        <div>
+          <h2 class="text-lg font-semibold">Añadir pieza</h2>
+          <p id="addPieceSubtitle" class="mt-1 text-sm text-muted-foreground">
+            ¿Qué quieres añadir?
+          </p>
+        </div>
+        <button
+          type="button"
+          onclick="closeAddPieceModal()"
+          class="-mt-1 -mr-1 inline-flex h-8 w-8 items-center justify-center rounded-md hover:bg-accent"
+          aria-label="Cerrar"
+        >
+          <i class="ph ph-x text-lg"></i>
+        </button>
+      </header>
+
+      <!-- ===== Paso 1: selección de tipo ===== -->
+      <div id="addStepType" class="px-6 py-4">
+        <div class="grid grid-cols-3 gap-3">
+          <button
+            type="button"
+            onclick="pickAddType('panel')"
+            class="add-type-btn flex flex-col items-center gap-2 rounded-lg border border-border bg-card p-4 text-center transition-colors hover:border-primary hover:bg-primary/5"
+          >
+            <i class="ph-duotone ph-cube text-3xl text-primary"></i>
+            <span class="text-sm font-semibold">Pieza rectangular</span>
+            <span class="text-xs leading-tight text-muted-foreground">
+              Laterales, baldas, traseros, puertas
+            </span>
+          </button>
+          <button
+            type="button"
+            onclick="pickAddType('cylinder')"
+            class="add-type-btn flex flex-col items-center gap-2 rounded-lg border border-border bg-card p-4 text-center transition-colors hover:border-primary hover:bg-primary/5"
+          >
+            <i class="ph-duotone ph-cylinder text-3xl text-primary"></i>
+            <span class="text-sm font-semibold">Pieza redonda</span>
+            <span class="text-xs leading-tight text-muted-foreground">
+              Patas, barras, soportes cilíndricos
+            </span>
+          </button>
+          <button
+            type="button"
+            onclick="pickAddType('hardware')"
+            class="add-type-btn flex flex-col items-center gap-2 rounded-lg border border-border bg-card p-4 text-center transition-colors hover:border-primary hover:bg-primary/5"
+          >
+            <i class="ph-duotone ph-wrench text-3xl text-primary"></i>
+            <span class="text-sm font-semibold">Herraje</span>
+            <span class="text-xs leading-tight text-muted-foreground">
+              Tornillos, escuadras, tarugos, bisagras
+            </span>
+          </button>
+        </div>
+      </div>
+
+      <!-- ===== Paso 2: formulario adaptativo ===== -->
+      <div id="addStepForm" class="hidden">
+        <div class="px-6 py-1">
+          <button
+            type="button"
+            onclick="backToTypeStep()"
+            class="inline-flex items-center gap-1 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground"
+          >
+            <i class="ph ph-arrow-left"></i>
+            Cambiar tipo
+          </button>
+        </div>
+
+        <div class="space-y-4 px-6 py-4">
+          <!-- Nombre -->
+          <div class="space-y-1.5">
+            <label for="addName" class="text-sm leading-none font-medium"> Nombre </label>
+            <input
+              id="addName"
+              type="text"
+              placeholder="Ej. Lateral izquierdo"
+              required
+              oninput="updateAddPrice()"
+              class="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none"
+            />
+          </div>
+
+          <!-- Dimensiones panel rectangular -->
+          <div id="addDimsPanel" class="hidden space-y-1.5">
+            <label class="text-sm leading-none font-medium"> Dimensiones (cm) </label>
+            <div class="grid grid-cols-3 gap-2">
+              <div>
+                <input
+                  id="addW"
+                  type="number"
+                  min="1"
+                  max="400"
+                  step="0.5"
+                  oninput="updateAddPrice()"
+                  class="flex h-10 w-full rounded-md border border-input bg-background px-3 text-sm tabular-nums focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                />
+                <p class="mt-1 ml-0.5 text-[10px] text-muted-foreground">Ancho · 1–400</p>
+              </div>
+              <div>
+                <input
+                  id="addH"
+                  type="number"
+                  min="1"
+                  max="400"
+                  step="0.5"
+                  oninput="updateAddPrice()"
+                  class="flex h-10 w-full rounded-md border border-input bg-background px-3 text-sm tabular-nums focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                />
+                <p class="mt-1 ml-0.5 text-[10px] text-muted-foreground">Alto · 1–400</p>
+              </div>
+              <div>
+                <input
+                  id="addT"
+                  type="number"
+                  min="0.3"
+                  max="10"
+                  step="0.1"
+                  oninput="updateAddPrice()"
+                  class="flex h-10 w-full rounded-md border border-input bg-background px-3 text-sm tabular-nums focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                />
+                <p class="mt-1 ml-0.5 text-[10px] text-muted-foreground">Grosor · 0,3–10</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Dimensiones cilindro -->
+          <div id="addDimsCylinder" class="hidden space-y-1.5">
+            <label class="text-sm leading-none font-medium"> Dimensiones (cm) </label>
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <input
+                  id="addD"
+                  type="number"
+                  min="1"
+                  max="30"
+                  step="0.5"
+                  oninput="updateAddPrice()"
+                  class="flex h-10 w-full rounded-md border border-input bg-background px-3 text-sm tabular-nums focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                />
+                <p class="mt-1 ml-0.5 text-[10px] text-muted-foreground">Ø Diámetro · 1–30</p>
+              </div>
+              <div>
+                <input
+                  id="addCylH"
+                  type="number"
+                  min="1"
+                  max="400"
+                  step="0.5"
+                  oninput="updateAddPrice()"
+                  class="flex h-10 w-full rounded-md border border-input bg-background px-3 text-sm tabular-nums focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                />
+                <p class="mt-1 ml-0.5 text-[10px] text-muted-foreground">Alto · 1–400</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Material + Cantidad -->
+          <div class="grid grid-cols-2 gap-3">
+            <div class="space-y-1.5">
+              <label for="addMaterial" class="text-sm leading-none font-medium"> Material </label>
+              <select
+                id="addMaterial"
+                onchange="updateAddPrice()"
+                class="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+              >
+                <optgroup label="Maderas macizas">
+                  <option value="Pino macizo">Pino macizo</option>
+                  <option value="Roble macizo">Roble macizo</option>
+                  <option value="Haya">Haya</option>
+                  <option value="Madera de haya">Madera de haya</option>
+                  <option value="Nogal">Nogal</option>
+                  <option value="Cerezo">Cerezo</option>
+                  <option value="Castaño">Castaño</option>
+                </optgroup>
+                <optgroup label="Tableros derivados">
+                  <option value="Contrachapado">Contrachapado</option>
+                  <option value="DM / MDF">DM / MDF</option>
+                  <option value="Aglomerado">Aglomerado</option>
+                  <option value="Tablero alistonado">Tablero alistonado</option>
+                </optgroup>
+              </select>
+            </div>
+
+            <div class="space-y-1.5">
+              <label for="addQty" class="text-sm leading-none font-medium"> Cantidad </label>
+              <input
+                id="addQty"
+                type="number"
+                min="1"
+                max="99"
+                step="1"
+                value="1"
+                oninput="updateAddPrice()"
+                class="flex h-10 w-full rounded-md border border-input bg-background px-3 text-sm tabular-nums focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+              />
+            </div>
+          </div>
+
+          <!-- Precio (manual para herraje, calculado para pieza) -->
+          <div
+            id="addPriceManual"
+            class="hidden space-y-1.5 rounded-md border border-dashed border-input bg-muted/30 p-3"
+          >
+            <label for="addPrecioUd" class="text-sm leading-none font-medium">
+              Precio por unidad
+            </label>
+            <div class="flex items-center gap-1">
+              <input
+                id="addPrecioUd"
+                type="number"
+                min="0"
+                step="0.01"
+                placeholder="0,00"
+                oninput="updateAddPrice()"
+                class="flex h-10 flex-1 rounded-md border border-input bg-background px-3 text-sm tabular-nums focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+              />
+              <span class="ml-1 text-sm text-muted-foreground">€</span>
+            </div>
+            <p class="text-xs text-muted-foreground">Para herrajes el precio lo introduces tú.</p>
+          </div>
+
+          <!-- Resumen precio -->
+          <div
+            class="flex items-center justify-between rounded-md border border-border bg-muted/40 px-4 py-3"
+          >
+            <div>
+              <p class="text-xs text-muted-foreground">Precio total estimado</p>
+              <p id="addPrecioTotal" class="text-xl font-bold tabular-nums">0,00 €</p>
+            </div>
+            <div class="text-right">
+              <p class="text-xs text-muted-foreground">Precio por unidad</p>
+              <p id="addPrecioUdDisplay" class="text-sm font-medium tabular-nums">0,00 €</p>
+            </div>
+          </div>
+        </div>
+
+        <footer
+          class="flex items-center justify-end gap-2 border-t border-border bg-muted/30 px-6 py-4"
+        >
+          <button
+            type="button"
+            onclick="closeAddPieceModal()"
+            class="inline-flex h-9 items-center justify-center rounded-md border border-input bg-background px-4 text-sm font-medium transition-colors hover:bg-accent"
+          >
+            Cancelar
+          </button>
+          <button
+            type="button"
+            onclick="confirmAddPiece()"
+            class="inline-flex h-9 items-center justify-center gap-2 rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
+          >
+            <i class="ph-bold ph-plus"></i>
+            Añadir
+          </button>
+        </footer>
+      </div>
+    </dialog>
+
+    <!-- ============== MODAL: Editar pieza ============== -->
+    <dialog
+      id="editPieceModal"
+      class="m-auto w-full max-w-lg rounded-lg border border-border bg-card p-0 text-card-foreground shadow-lg backdrop:bg-black/50"
+    >
+      <header class="flex items-start justify-between px-6 pt-6 pb-2">
+        <div>
+          <h2 class="text-lg font-semibold">Editar pieza</h2>
+          <p class="mt-1 text-sm text-muted-foreground">
+            Los cambios actualizan el precio automáticamente.
+          </p>
+        </div>
+        <button
+          type="button"
+          onclick="document.getElementById('editPieceModal').close()"
+          class="-mt-1 -mr-1 inline-flex h-8 w-8 items-center justify-center rounded-md hover:bg-accent"
+          aria-label="Cerrar"
+        >
+          <i class="ph ph-x text-lg"></i>
+        </button>
+      </header>
+
+      <div class="space-y-4 px-6 py-4">
+        <!-- Nombre -->
+        <div class="space-y-1.5">
+          <label for="editName" class="text-sm leading-none font-medium"> Nombre </label>
+          <input
+            id="editName"
+            type="text"
+            required
+            class="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none"
+          />
+        </div>
+
+        <!-- Dimensiones (panel rectangular) -->
+        <div id="editDimsPanel" class="space-y-1.5">
+          <label class="text-sm leading-none font-medium"> Dimensiones (cm) </label>
+          <div class="grid grid-cols-3 gap-2">
+            <div>
+              <input
+                id="editW"
+                type="number"
+                min="1"
+                max="400"
+                step="0.5"
+                oninput="updateEditPrice()"
+                class="flex h-10 w-full rounded-md border border-input bg-background px-3 text-sm tabular-nums focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+              />
+              <p class="mt-1 ml-0.5 text-[10px] text-muted-foreground">Ancho · 1–400</p>
+            </div>
+            <div>
+              <input
+                id="editH"
+                type="number"
+                min="1"
+                max="400"
+                step="0.5"
+                oninput="updateEditPrice()"
+                class="flex h-10 w-full rounded-md border border-input bg-background px-3 text-sm tabular-nums focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+              />
+              <p class="mt-1 ml-0.5 text-[10px] text-muted-foreground">Alto · 1–400</p>
+            </div>
+            <div>
+              <input
+                id="editT"
+                type="number"
+                min="0.3"
+                max="10"
+                step="0.1"
+                oninput="updateEditPrice()"
+                class="flex h-10 w-full rounded-md border border-input bg-background px-3 text-sm tabular-nums focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+              />
+              <p class="mt-1 ml-0.5 text-[10px] text-muted-foreground">Grosor · 0,3–10</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Dimensiones (cilindro) -->
+        <div id="editDimsCylinder" class="hidden space-y-1.5">
+          <label class="text-sm leading-none font-medium"> Dimensiones (cm) </label>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <input
+                id="editD"
+                type="number"
+                min="1"
+                max="30"
+                step="0.5"
+                oninput="updateEditPrice()"
+                class="flex h-10 w-full rounded-md border border-input bg-background px-3 text-sm tabular-nums focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+              />
+              <p class="mt-1 ml-0.5 text-[10px] text-muted-foreground">Ø Diámetro · 1–30</p>
+            </div>
+            <div>
+              <input
+                id="editCylH"
+                type="number"
+                min="1"
+                max="400"
+                step="0.5"
+                oninput="updateEditPrice()"
+                class="flex h-10 w-full rounded-md border border-input bg-background px-3 text-sm tabular-nums focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+              />
+              <p class="mt-1 ml-0.5 text-[10px] text-muted-foreground">Alto · 1–400</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Material + Cantidad -->
+        <div class="grid grid-cols-2 gap-3">
+          <div class="space-y-1.5">
+            <label for="editMaterial" class="text-sm leading-none font-medium"> Material </label>
+            <select
+              id="editMaterial"
+              onchange="updateEditPrice()"
+              class="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+            >
+              <optgroup label="Maderas macizas">
+                <option value="Pino macizo">Pino macizo</option>
+                <option value="Roble macizo">Roble macizo</option>
+                <option value="Haya">Haya</option>
+                <option value="Madera de haya">Madera de haya</option>
+                <option value="Nogal">Nogal</option>
+                <option value="Cerezo">Cerezo</option>
+                <option value="Castaño">Castaño</option>
+              </optgroup>
+              <optgroup label="Tableros derivados">
+                <option value="Contrachapado">Contrachapado</option>
+                <option value="DM / MDF">DM / MDF</option>
+                <option value="Aglomerado">Aglomerado</option>
+                <option value="Tablero alistonado">Tablero alistonado</option>
+              </optgroup>
+            </select>
+          </div>
+
+          <div class="space-y-1.5">
+            <label for="editQty" class="text-sm leading-none font-medium"> Cantidad </label>
+            <input
+              id="editQty"
+              type="number"
+              min="1"
+              max="99"
+              step="1"
+              oninput="updateEditPrice()"
+              class="flex h-10 w-full rounded-md border border-input bg-background px-3 text-sm tabular-nums focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+            />
+          </div>
+        </div>
+
+        <!-- Resumen de precio (calculado) -->
+        <div
+          class="flex items-center justify-between rounded-md border border-border bg-muted/40 px-4 py-3"
+        >
+          <div>
+            <p class="text-xs text-muted-foreground">Precio total estimado</p>
+            <p id="editPrecioTotal" class="text-xl font-bold tabular-nums">0,00 €</p>
+          </div>
+          <div class="text-right">
+            <p class="text-xs text-muted-foreground">Precio por unidad</p>
+            <p id="editPrecioUd" class="text-sm font-medium tabular-nums">0,00 €</p>
+          </div>
+        </div>
+      </div>
+
+      <footer
+        class="flex items-center justify-end gap-2 border-t border-border bg-muted/30 px-6 py-4"
+      >
+        <button
+          type="button"
+          onclick="document.getElementById('editPieceModal').close()"
+          class="inline-flex h-9 items-center justify-center rounded-md border border-input bg-background px-4 text-sm font-medium transition-colors hover:bg-accent"
+        >
+          Cancelar
+        </button>
+        <button
+          type="button"
+          onclick="saveEditPiece()"
+          class="inline-flex h-9 items-center justify-center gap-2 rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
+        >
+          <i class="ph-bold ph-check"></i>
+          Guardar cambios
+        </button>
+      </footer>
+    </dialog>
+
+    <!-- ============== MODAL: Confirmar eliminar pieza ============== -->
+    <dialog
+      id="deletePieceModal"
+      class="m-auto w-full max-w-sm rounded-lg border border-border bg-card p-0 text-card-foreground shadow-lg backdrop:bg-black/50"
+    >
+      <div class="px-6 pt-6 pb-4">
+        <div class="flex items-start gap-4">
+          <div
+            class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-destructive/10"
+          >
+            <i class="ph-fill ph-warning text-xl text-destructive"></i>
+          </div>
+          <div class="flex-1">
+            <h2 class="mb-1 text-base font-semibold">¿Eliminar esta pieza?</h2>
+            <p id="deletePieceMsg" class="text-sm leading-relaxed text-muted-foreground">
+              Esta pieza desaparecerá de la lista. Esta acción no se puede deshacer.
+            </p>
+          </div>
+        </div>
+      </div>
+      <div class="flex items-center justify-end gap-2 border-t border-border bg-muted/30 px-6 py-4">
+        <button
+          type="button"
+          onclick="document.getElementById('deletePieceModal').close()"
+          class="inline-flex h-9 items-center justify-center rounded-md border border-input bg-background px-4 text-sm font-medium transition-colors hover:bg-accent hover:text-accent-foreground"
+        >
+          Cancelar
+        </button>
+        <button
+          type="button"
+          id="deletePieceConfirm"
+          class="inline-flex h-9 items-center justify-center gap-2 rounded-md bg-destructive px-4 text-sm font-medium text-destructive-foreground transition-colors hover:bg-destructive/90"
+        >
+          <i class="ph-bold ph-trash"></i>
+          Eliminar
+        </button>
+      </div>
+    </dialog>
+
+    <!-- ============== CHATBOT · Widget ============== -->
+    <div
+      id="chatbotWidget"
+      class="fixed right-6 bottom-6 z-40 hidden h-[calc(100vh-3rem)] max-h-[600px] w-[380px] flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-2xl"
+    >
+      <!-- Header -->
+      <header
+        class="flex shrink-0 items-center justify-between border-b border-border bg-card px-4 py-3"
+      >
+        <div class="flex min-w-0 items-center gap-2.5">
+          <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary/10">
+            <i class="ph-duotone ph-chat-circle-dots text-xl text-primary"></i>
+          </div>
+          <div class="min-w-0">
+            <p class="truncate text-sm font-semibold">Asistente OpenWood</p>
+            <p class="flex items-center gap-1 text-xs text-muted-foreground">
+              <span class="h-1.5 w-1.5 rounded-full bg-success"></span>
+              En línea · dudas de carpintería
+            </p>
+          </div>
+        </div>
+        <button
+          onclick="closeChatbot()"
+          class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:bg-accent"
+          aria-label="Cerrar"
+        >
+          <i class="ph ph-x text-lg"></i>
+        </button>
+      </header>
+
+      <!-- Mensajes -->
+      <div id="chatMessages" class="flex-1 space-y-3 overflow-auto bg-muted/20 px-4 py-4">
+        <!-- Mensaje bienvenida del bot -->
+        <div class="flex items-end gap-2">
+          <div class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-primary/10">
+            <i class="ph-duotone ph-chat-circle-dots text-sm text-primary"></i>
+          </div>
+          <div
+            class="max-w-[80%] rounded-2xl rounded-bl-sm border border-border bg-card px-3.5 py-2.5 text-sm leading-relaxed"
+          >
+            ¡Hola! Soy tu asistente. Pregúntame cualquier duda sobre materiales, herrajes o técnicas
+            de carpintería.
+            <p class="mt-1.5 text-xs text-muted-foreground">
+              Recuerda: doy sugerencias pero
+              <span class="font-medium">no edito tus piezas</span> — eso lo haces tú desde la lista.
+            </p>
+          </div>
+        </div>
+
+        <!-- Sugerencias rápidas -->
+        <div class="flex flex-wrap gap-1.5 pl-9">
+          <button
+            type="button"
+            onclick="askSuggested('¿Me sirven tornillos M8 si no tengo M6?')"
+            class="suggest-chip rounded-full border border-border bg-card px-2.5 py-1.5 text-left text-xs transition-colors hover:bg-accent"
+          >
+            ¿Tornillos M8 en vez de M6?
+          </button>
+          <button
+            type="button"
+            onclick="askSuggested('¿Puedo usar contrachapado en lugar de DM para el trasero?')"
+            class="suggest-chip rounded-full border border-border bg-card px-2.5 py-1.5 text-left text-xs transition-colors hover:bg-accent"
+          >
+            Contrachapado vs DM
+          </button>
+          <button
+            type="button"
+            onclick="askSuggested('¿Qué barniz va mejor para pino macizo?')"
+            class="suggest-chip rounded-full border border-border bg-card px-2.5 py-1.5 text-left text-xs transition-colors hover:bg-accent"
+          >
+            ¿Qué barniz para pino?
+          </button>
+        </div>
+      </div>
+
+      <!-- Input -->
+      <footer class="shrink-0 border-t border-border bg-card">
+        <form onsubmit="sendChatMessage(event)" class="flex items-center gap-2 px-3 py-3">
+          <input
+            id="chatInput"
+            type="text"
+            placeholder="Pregúntame una duda…"
+            autocomplete="off"
+            class="h-10 flex-1 rounded-md border border-input bg-background px-3 text-sm placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+          />
+          <button
+            type="submit"
+            class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-primary text-primary-foreground transition-colors hover:bg-primary/90"
+            aria-label="Enviar"
+          >
+            <i class="ph-bold ph-paper-plane-tilt"></i>
+          </button>
+        </form>
+        <p class="px-3 pb-2 text-center text-[10px] leading-tight text-muted-foreground">
+          Solo sugerencias.
+          <span class="font-medium">No edita tus piezas</span> — eso lo haces tú.
+        </p>
+      </footer>
+    </div>
+
+    <script src="toast.js"></script>
+    <script>
+      // ============================================================
+      // Lista de piezas del proyecto (mock).
+      // ============================================================
+      const pieces = [
+        {
+          type: "panel",
+          orientation: "vertical",
+          name: "Lateral izquierdo",
+          qty: 1,
+          w: 30,
+          h: 180,
+          t: 1.8,
+          material: "Pino macizo",
+        },
+        {
+          type: "panel",
+          orientation: "vertical",
+          name: "Lateral derecho",
+          qty: 1,
+          w: 30,
+          h: 180,
+          t: 1.8,
+          material: "Pino macizo",
+        },
+        {
+          type: "panel",
+          orientation: "horizontal",
+          name: "Balda",
+          qty: 4,
+          w: 80,
+          h: 30,
+          t: 1.8,
+          material: "Pino macizo",
+        },
+        {
+          type: "panel",
+          orientation: "vertical",
+          name: "Trasero",
+          qty: 1,
+          w: 80,
+          h: 178,
+          t: 0.6,
+          material: "Contrachapado",
+        },
+        {
+          type: "cylinder",
+          name: "Pata redonda",
+          qty: 4,
+          d: 5,
+          h: 80,
+          material: "Pino macizo",
+        },
+        {
+          type: "hardware",
+          shape: "screw",
+          name: "Tornillos 4 × 40 mm",
+          qty: 24,
+          material: "Acero",
+        },
+        {
+          type: "hardware",
+          shape: "bracket",
+          name: "Escuadras de refuerzo",
+          qty: 8,
+          material: "Acero galvanizado",
+        },
+        {
+          type: "hardware",
+          shape: "dowel",
+          name: "Tarugos de madera Ø 8 mm",
+          qty: 16,
+          material: "Madera de haya",
+        },
+      ];
+
+      // ============================================================
+      // SVG isométrico de un panel (paralelepípedo)
+      // w/h/t en cm. Devuelve string SVG.
+      // ============================================================
+      function panelSVG(w, h, t) {
+        // Escalado para caber en viewBox 100×100 con margen
+        const margin = 10;
+        const ISO_X = 0.866;
+        const ISO_Y = 0.5;
+        // Bounding box iso aproximado
+        const boxW = w + t * ISO_X;
+        const boxH = h + t * ISO_Y;
+        const scale = Math.min((100 - 2 * margin) / boxW, (100 - 2 * margin) / boxH);
+        const W = w * scale;
+        const H = h * scale;
+        const T = t * scale;
+        const dx = T * ISO_X;
+        const dy = -T * ISO_Y;
+        // Origen: bottom-left frontal, centrado
+        const ox = (100 - (W + dx)) / 2;
+        const oy = 100 - (100 - boxH * scale) / 2;
+        // Vértices
+        const FBL = [ox, oy];
+        const FBR = [ox + W, oy];
+        const FTR = [ox + W, oy - H];
+        const FTL = [ox, oy - H];
+        const BBL = [FBL[0] + dx, FBL[1] + dy];
+        const BBR = [FBR[0] + dx, FBR[1] + dy];
+        const BTR = [FTR[0] + dx, FTR[1] + dy];
+        const BTL = [FTL[0] + dx, FTL[1] + dy];
+        const toStr = (p) => p[0].toFixed(2) + "," + p[1].toFixed(2);
+        return `
+          <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+            <g stroke="#5C3A1E" stroke-width="0.6" stroke-linejoin="round">
+              <!-- Cara derecha (lateral) -->
+              <polygon points="${toStr(FBR)} ${toStr(BBR)} ${toStr(BTR)} ${toStr(FTR)}" fill="#A87850"/>
+              <!-- Cara superior -->
+              <polygon points="${toStr(FTL)} ${toStr(FTR)} ${toStr(BTR)} ${toStr(BTL)}" fill="#E0B788"/>
+              <!-- Cara frontal -->
+              <polygon points="${toStr(FBL)} ${toStr(FBR)} ${toStr(FTR)} ${toStr(FTL)}" fill="#D4A574"/>
+            </g>
+          </svg>
+        `;
+      }
+
+      // ============================================================
+      // SVG isométrico de un cilindro (Ø diameter × height en cm)
+      // ============================================================
+      function cylinderSVG(diameter, height) {
+        const margin = 10;
+        const ellipseRatio = 0.32;
+        const totalH = height + diameter * ellipseRatio;
+        const scale = Math.min((100 - 2 * margin) / diameter, (100 - 2 * margin) / totalH);
+        const D = diameter * scale;
+        const H = height * scale;
+        const r = D / 2;
+        const ry = r * ellipseRatio;
+        const cx = 50;
+        const bottomY = 100 - margin - ry;
+        const topY = bottomY - H;
+        return `
+          <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+            <g stroke="#5C3A1E" stroke-width="0.6" stroke-linejoin="round">
+              <!-- Cara cilíndrica (rectángulo con bordes elípticos) -->
+              <path d="M ${cx - r},${topY} L ${cx - r},${bottomY}
+                       A ${r},${ry} 0 0 0 ${cx + r},${bottomY}
+                       L ${cx + r},${topY} Z" fill="#D4A574"/>
+              <!-- Tapa superior -->
+              <ellipse cx="${cx}" cy="${topY}" rx="${r}" ry="${ry}" fill="#E0B788"/>
+            </g>
+          </svg>
+        `;
+      }
+
+      // ============================================================
+      // Card de cada pieza dentro del grid
+      // ============================================================
+      function pieceCard(p) {
+        let visual;
+        let dim;
+        if (p.type === "hardware") {
+          // Para herrajes: icono Phosphor centrado, no SVG iso
+          visual = `<div class="flex items-center justify-center w-full h-full">
+            <i class="ph-duotone ph-wrench text-5xl text-muted-foreground"></i>
+          </div>`;
+          dim = "—";
+        } else if (p.type === "cylinder") {
+          visual = `<div class="absolute inset-0">${cylinderSVG(p.d, p.h)}</div>`;
+          dim = `Ø ${p.d} × ${p.h} cm`;
+        } else {
+          visual = `<div class="absolute inset-0">${panelSVG(p.w, p.h, p.t)}</div>`;
+          dim = `${p.w} × ${p.h} × ${p.t} cm`;
+        }
+        const qtyBadge =
+          p.qty > 1
+            ? `<span class="text-[10px] font-semibold rounded bg-muted text-muted-foreground px-1.5 py-0.5 uppercase tracking-wider">×${p.qty}</span>`
+            : "";
+        return `
+          <div class="rounded-lg border border-border bg-card overflow-hidden">
+            <div class="relative aspect-square bg-background overflow-hidden">
+              <svg class="absolute inset-0 w-full h-full" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                  <pattern id="grid-${p.name.replace(/\s/g, "")}" width="14" height="14" patternUnits="userSpaceOnUse">
+                    <path d="M 14 0 L 0 0 0 14" fill="none" stroke="#EEEEEE" stroke-width="0.5"/>
+                  </pattern>
+                </defs>
+                <rect width="100%" height="100%" fill="url(#grid-${p.name.replace(/\s/g, "")})"/>
+              </svg>
+              ${visual}
+            </div>
+            <div class="p-3">
+              <div class="flex items-start justify-between gap-2 mb-0.5">
+                <p class="font-semibold text-sm leading-tight truncate">${p.name}</p>
+                ${qtyBadge}
+              </div>
+              <p class="text-xs text-muted-foreground tabular-nums">${dim}</p>
+              <p class="text-xs text-muted-foreground">${p.material}</p>
+            </div>
+          </div>
+        `;
+      }
+
+      function renderPiecesGrid() {
+        const grid = document.getElementById("piecesGrid");
+        if (!grid) return;
+        grid.innerHTML = pieces.map(pieceCard).join("");
+      }
+
+      // ============================================================
+      // Modal de "Generando modelos 3D" → grid de piezas
+      // ============================================================
+      const model3DMessages = [
+        "Leyendo la lista de piezas…",
+        "Generando geometría de cada pieza…",
+        "Aplicando dimensiones reales…",
+        "Asignando materiales…",
+        "Casi listo…",
+      ];
+
+      function openModel3D() {
+        document.getElementById("model3DLoading").classList.remove("hidden");
+        document.getElementById("model3DPreview").classList.add("hidden");
+        document.getElementById("model3DProgress").style.width = "0%";
+        document.getElementById("model3DProgressLabel").textContent = "0%";
+
+        const msgEl = document.getElementById("model3DLoadingMsg");
+        msgEl.textContent = model3DMessages[0];
+        msgEl.style.opacity = "1";
+
+        document.getElementById("model3DModal").showModal();
+
+        let progress = 0;
+        let currentMsg = 0;
+        const interval = setInterval(() => {
+          progress += Math.random() * 7 + 3;
+          if (progress >= 100) progress = 100;
+          document.getElementById("model3DProgress").style.width = progress + "%";
+          document.getElementById("model3DProgressLabel").textContent = Math.round(progress) + "%";
+
+          const targetMsg = Math.min(
+            Math.floor(progress / (100 / model3DMessages.length)),
+            model3DMessages.length - 1,
+          );
+          if (targetMsg !== currentMsg) {
+            currentMsg = targetMsg;
+            msgEl.style.opacity = "0";
+            setTimeout(() => {
+              msgEl.textContent = model3DMessages[currentMsg];
+              msgEl.style.opacity = "1";
+            }, 200);
+          }
+
+          if (progress >= 100) {
+            clearInterval(interval);
+            setTimeout(() => {
+              document.getElementById("model3DLoading").classList.add("hidden");
+              document.getElementById("model3DPreview").classList.remove("hidden");
+              renderPiecesGrid();
+            }, 400);
+          }
+        }, 200);
+      }
+
+      // ============================================================
+      // Modal de confirmación: eliminar pieza
+      // ============================================================
+      let pendingDeleteRow = null;
+      let pendingDeleteName = "";
+
+      function askDeletePiece(button) {
+        const row = button.closest("tr");
+        const name = row.querySelector("td:nth-child(2)")?.textContent.trim() || "esta pieza";
+        pendingDeleteRow = row;
+        pendingDeleteName = name;
+        document.getElementById("deletePieceMsg").innerHTML =
+          `La pieza <strong class="text-foreground">${name}</strong> desaparecerá de la lista. Esta acción no se puede deshacer.`;
+        document.getElementById("deletePieceModal").showModal();
+      }
+
+      document.getElementById("deletePieceConfirm").addEventListener("click", () => {
+        if (pendingDeleteRow) {
+          pendingDeleteRow.remove();
+          showToast("Pieza eliminada", "info");
+          if (typeof recomputeFooterTotal === "function") {
+            recomputeFooterTotal();
+          }
+        }
+        pendingDeleteRow = null;
+        document.getElementById("deletePieceModal").close();
+      });
+
+      // ============================================================
+      // Modal "Añadir pieza" con paso de tipo
+      // ============================================================
+      // Tarifa base para piezas estructurales: €/cm³ con factor Pino macizo
+      const TARIFA_PIEZA = 0.004; // €/cm³
+
+      let addingType = null; // "panel" | "cylinder" | "hardware"
+
+      function openAddPieceModal() {
+        addingType = null;
+        document.getElementById("addStepType").classList.remove("hidden");
+        document.getElementById("addStepForm").classList.add("hidden");
+        document.getElementById("addPieceSubtitle").textContent = "¿Qué quieres añadir?";
+
+        // Reset campos
+        document.getElementById("addName").value = "";
+        document.getElementById("addW").value = "";
+        document.getElementById("addH").value = "";
+        document.getElementById("addT").value = "";
+        document.getElementById("addD").value = "";
+        document.getElementById("addCylH").value = "";
+        document.getElementById("addQty").value = 1;
+        document.getElementById("addPrecioUd").value = "";
+        document.getElementById("addPrecioTotal").textContent = "0,00 €";
+        document.getElementById("addPrecioUdDisplay").textContent = "0,00 €";
+
+        document.getElementById("addPieceModal").showModal();
+      }
+
+      function closeAddPieceModal() {
+        document.getElementById("addPieceModal").close();
+        addingType = null;
+      }
+
+      function pickAddType(type) {
+        addingType = type;
+        document.getElementById("addStepType").classList.add("hidden");
+        document.getElementById("addStepForm").classList.remove("hidden");
+
+        const subtitleMap = {
+          panel: "Pieza rectangular · dimensiones y material",
+          cylinder: "Pieza redonda · diámetro, alto y material",
+          hardware: "Herraje · indica precio manualmente",
+        };
+        document.getElementById("addPieceSubtitle").textContent = subtitleMap[type];
+
+        // Mostrar/ocultar bloques según tipo
+        const dimsPanel = document.getElementById("addDimsPanel");
+        const dimsCyl = document.getElementById("addDimsCylinder");
+        const priceManual = document.getElementById("addPriceManual");
+
+        dimsPanel.classList.add("hidden");
+        dimsCyl.classList.add("hidden");
+        priceManual.classList.add("hidden");
+
+        // Placeholder de nombre según tipo
+        const namePlaceholders = {
+          panel: "Ej. Lateral izquierdo",
+          cylinder: "Ej. Pata redonda",
+          hardware: "Ej. Bisagra 50 mm",
+        };
+        document.getElementById("addName").placeholder = namePlaceholders[type];
+
+        if (type === "panel") {
+          dimsPanel.classList.remove("hidden");
+        } else if (type === "cylinder") {
+          dimsCyl.classList.remove("hidden");
+        } else if (type === "hardware") {
+          priceManual.classList.remove("hidden");
+        }
+
+        // Focus en nombre
+        setTimeout(() => document.getElementById("addName").focus(), 50);
+        updateAddPrice();
+      }
+
+      function backToTypeStep() {
+        document.getElementById("addStepType").classList.remove("hidden");
+        document.getElementById("addStepForm").classList.add("hidden");
+        document.getElementById("addPieceSubtitle").textContent = "¿Qué quieres añadir?";
+        addingType = null;
+      }
+
+      function calcAddPrecioUd() {
+        if (addingType === "hardware") {
+          return parseFloat(document.getElementById("addPrecioUd").value) || 0;
+        }
+        const material = document.getElementById("addMaterial").value;
+        const factor = materialFactors[material] || 1;
+        let vol = 0;
+        if (addingType === "cylinder") {
+          const d = parseFloat(document.getElementById("addD").value);
+          const h = parseFloat(document.getElementById("addCylH").value);
+          if (d && h) vol = Math.PI * Math.pow(d / 2, 2) * h;
+        } else if (addingType === "panel") {
+          const w = parseFloat(document.getElementById("addW").value);
+          const h = parseFloat(document.getElementById("addH").value);
+          const t = parseFloat(document.getElementById("addT").value);
+          if (w && h && t) vol = w * h * t;
+        }
+        return vol * TARIFA_PIEZA * factor;
+      }
+
+      function updateAddPrice() {
+        const qty = parseInt(document.getElementById("addQty").value) || 1;
+        const precioUd = calcAddPrecioUd();
+        const precioTotal = precioUd * qty;
+        document.getElementById("addPrecioUdDisplay").textContent = fmtEur(precioUd);
+        document.getElementById("addPrecioTotal").textContent = fmtEur(precioTotal);
+      }
+
+      function confirmAddPiece() {
+        const name = document.getElementById("addName").value.trim();
+        const qty = parseInt(document.getElementById("addQty").value);
+
+        if (!name) {
+          showToast("Ponle un nombre a la pieza", "error");
+          return;
+        }
+        if (!qty || qty < 1 || qty > 99) {
+          showToast("La cantidad debe estar entre 1 y 99", "error");
+          return;
+        }
+
+        let dims = null;
+        let dimsLabel = "—";
+        let material = "";
+
+        if (addingType === "panel") {
+          const w = parseFloat(document.getElementById("addW").value);
+          const h = parseFloat(document.getElementById("addH").value);
+          const t = parseFloat(document.getElementById("addT").value);
+          if (!w || !h || !t || w < 1 || w > 400 || h < 1 || h > 400 || t < 0.3 || t > 10) {
+            showToast("Comprueba las dimensiones", "error");
+            return;
+          }
+          dims = { w, h, t };
+          dimsLabel = `${w} × ${h} × ${t} cm`;
+          material = document.getElementById("addMaterial").value;
+        } else if (addingType === "cylinder") {
+          const d = parseFloat(document.getElementById("addD").value);
+          const h = parseFloat(document.getElementById("addCylH").value);
+          if (!d || !h || d < 1 || d > 30 || h < 1 || h > 400) {
+            showToast("Comprueba las dimensiones del cilindro", "error");
+            return;
+          }
+          dims = { d, h };
+          dimsLabel = `Ø ${d} × ${h} cm`;
+          material = document.getElementById("addMaterial").value;
+        } else if (addingType === "hardware") {
+          material = document.getElementById("addMaterial").value;
+          const precioUd = parseFloat(document.getElementById("addPrecioUd").value) || 0;
+          if (precioUd <= 0) {
+            showToast("Indica el precio del herraje", "error");
+            return;
+          }
+        }
+
+        const precioUd = calcAddPrecioUd();
+        const precioTotal = precioUd * qty;
+
+        // Construir la nueva fila
+        const isHardware = addingType === "hardware";
+        const iconClass = isHardware ? "ph ph-wrench" : "ph ph-cube";
+        const iconTitle = isHardware ? "Herraje" : "Pieza estructural";
+        const dataAttrs = isHardware
+          ? `data-kind="hardware" data-shape="hardware-custom"`
+          : addingType === "cylinder"
+            ? `data-kind="piece" data-shape="cylinder" data-d="${dims.d}" data-h="${dims.h}"`
+            : `data-kind="piece" data-shape="panel" data-w="${dims.w}" data-h="${dims.h}" data-t="${dims.t}"`;
+
+        const rowClasses = isHardware
+          ? "border-b border-border hover:bg-muted/30 transition-colors bg-muted/20"
+          : "border-b border-border hover:bg-muted/30 transition-colors";
+
+        const model3DCell = isHardware
+          ? `<td class="p-4 align-middle text-center text-muted-foreground text-sm">—</td>`
+          : `<td class="model3d-cell p-4 align-middle text-center">
+              <div class="inline-flex items-center justify-center gap-1">
+                <button onclick="viewModel3D(this)" class="inline-flex items-center justify-center rounded-md text-muted-foreground hover:bg-accent hover:text-foreground transition-colors w-8 h-8" title="Ver modelo 3D" aria-label="Ver modelo 3D">
+                  <i class="ph ph-eye text-base"></i>
+                </button>
+                <button onclick="downloadModel3D(this)" class="inline-flex items-center justify-center rounded-md text-muted-foreground hover:bg-accent hover:text-foreground transition-colors w-8 h-8" title="Descargar .glb" aria-label="Descargar modelo 3D">
+                  <i class="ph ph-download-simple text-base"></i>
+                </button>
+              </div>
+            </td>`;
+
+        const newRow = document.createElement("tr");
+        newRow.className = rowClasses;
+        // Aplicar data attributes manualmente
+        if (isHardware) {
+          newRow.dataset.kind = "hardware";
+          newRow.dataset.shape = "hardware-custom";
+        } else {
+          newRow.dataset.kind = "piece";
+          if (addingType === "cylinder") {
+            newRow.dataset.shape = "cylinder";
+            newRow.dataset.d = dims.d;
+            newRow.dataset.h = dims.h;
+          } else {
+            newRow.dataset.shape = "panel";
+            newRow.dataset.w = dims.w;
+            newRow.dataset.h = dims.h;
+            newRow.dataset.t = dims.t;
+          }
+        }
+
+        newRow.innerHTML = `
+          <td class="p-4 align-middle font-medium">
+            <div class="flex items-center gap-2">
+              <i class="${iconClass} text-muted-foreground text-base shrink-0" title="${iconTitle}"></i>
+              <span>${name}</span>
+            </div>
+          </td>
+          <td class="p-4 align-middle text-muted-foreground tabular-nums">${dimsLabel}</td>
+          <td class="p-4 align-middle">${material}</td>
+          <td class="p-4 align-middle text-right tabular-nums">${qty}</td>
+          <td class="p-4 align-middle text-right text-muted-foreground tabular-nums">${fmtEur(precioUd)}</td>
+          <td class="p-4 align-middle text-right font-semibold tabular-nums">${fmtEur(precioTotal)}</td>
+          ${model3DCell}
+          <td class="actions-cell p-4 align-middle">
+            <div class="flex gap-1 justify-end">
+              <button
+                onclick="openEditPiece(this)"
+                class="inline-flex items-center justify-center rounded-md text-muted-foreground hover:bg-accent hover:text-foreground transition-colors w-8 h-8"
+                aria-label="Editar"
+                title="Editar"
+              >
+                <i class="ph ph-pencil-simple text-base"></i>
+              </button>
+              <button
+                onclick="askDeletePiece(this)"
+                class="inline-flex items-center justify-center rounded-md text-muted-foreground hover:bg-destructive/10 hover:text-destructive transition-colors w-8 h-8"
+                aria-label="Eliminar"
+                title="Eliminar"
+              >
+                <i class="ph ph-trash text-base"></i>
+              </button>
+            </div>
+          </td>
+        `;
+
+        document.getElementById("piecesTableBody").appendChild(newRow);
+        recomputeFooterTotal();
+        closeAddPieceModal();
+        showToast(`${name} añadido`, "success");
+      }
+
+      // ============================================================
+      // Modal "Ver modelo 3D" de UNA pieza
+      // ============================================================
+      let currentSingleModelName = "";
+
+      function viewModel3D(button) {
+        const row = button.closest("tr");
+        const shape = row.dataset.shape || "panel";
+        const cells = row.querySelectorAll("td");
+        // Estructura: [0]Pieza [1]Dims [2]Material ...
+        const nameSpan = cells[0].querySelector("span:last-child");
+        const name = nameSpan ? nameSpan.textContent.trim() : "Pieza";
+        const dims = cells[1].textContent.trim();
+        const material = cells[2].textContent.trim();
+
+        document.getElementById("viewSingleModelTitle").textContent = "Modelo 3D · " + name;
+        document.getElementById("viewSingleModelSubtitle").textContent = dims + " · " + material;
+
+        let svg = "";
+        if (shape === "cylinder") {
+          svg = cylinderSVG(parseFloat(row.dataset.d), parseFloat(row.dataset.h));
+        } else if (shape === "panel") {
+          svg = panelSVG(
+            parseFloat(row.dataset.w),
+            parseFloat(row.dataset.h),
+            parseFloat(row.dataset.t),
+          );
+        } else {
+          svg = '<i class="ph-duotone ph-wrench text-6xl text-muted-foreground"></i>';
+        }
+
+        const stage = document.getElementById("viewSingleModelContent");
+        stage.innerHTML = svg;
+        // El SVG generado por panelSVG/cylinderSVG ocupa width/height del padre
+        const innerSvg = stage.querySelector("svg");
+        if (innerSvg) {
+          innerSvg.setAttribute("width", "100%");
+          innerSvg.setAttribute("height", "100%");
+          innerSvg.style.maxWidth = "320px";
+          innerSvg.style.maxHeight = "320px";
+        }
+
+        currentSingleModelName = name;
+        document.getElementById("viewSingleModelModal").showModal();
+      }
+
+      function downloadModel3D(button) {
+        const row = button.closest("tr");
+        const nameSpan = row.querySelector("td:first-child span:last-child");
+        const name = nameSpan ? nameSpan.textContent.trim() : "modelo";
+        const filename = name.toLowerCase().replace(/[^a-z0-9]+/g, "-") + ".glb";
+        showToast(filename + " descargado", "success");
+      }
+
+      function downloadCurrentSingleModel() {
+        const filename =
+          (currentSingleModelName || "modelo").toLowerCase().replace(/[^a-z0-9]+/g, "-") + ".glb";
+        showToast(filename + " descargado", "success");
+      }
+
+      // ============================================================
+      // Chatbot asistente (solo aconseja, no edita piezas)
+      // ============================================================
+      function openChatbot() {
+        const w = document.getElementById("chatbotWidget");
+        w.classList.remove("hidden");
+        w.classList.add("flex");
+        setTimeout(() => document.getElementById("chatInput").focus(), 50);
+      }
+
+      function closeChatbot() {
+        const w = document.getElementById("chatbotWidget");
+        w.classList.add("hidden");
+        w.classList.remove("flex");
+      }
+
+      function appendChatMessage(role, html) {
+        const container = document.getElementById("chatMessages");
+        const wrap = document.createElement("div");
+        if (role === "user") {
+          wrap.className = "flex justify-end";
+          wrap.innerHTML = `
+            <div class="rounded-2xl rounded-br-sm bg-primary text-primary-foreground px-3.5 py-2.5 max-w-[80%] text-sm leading-relaxed">
+              ${html}
+            </div>`;
+        } else {
+          wrap.className = "flex gap-2 items-end";
+          wrap.innerHTML = `
+            <div class="w-7 h-7 rounded-full bg-primary/10 flex items-center justify-center shrink-0">
+              <i class="ph-duotone ph-chat-circle-dots text-sm text-primary"></i>
+            </div>
+            <div class="rounded-2xl rounded-bl-sm bg-card border border-border px-3.5 py-2.5 max-w-[80%] text-sm leading-relaxed">
+              ${html}
+            </div>`;
+        }
+        container.appendChild(wrap);
+        // Quitar los chips de sugerencias una vez la conversación arranca
+        container.querySelectorAll(".suggest-chip").forEach((b) => {
+          const parent = b.parentElement;
+          if (parent) parent.remove();
+        });
+        // Auto-scroll al final
+        container.scrollTop = container.scrollHeight;
+      }
+
+      function appendTyping() {
+        const container = document.getElementById("chatMessages");
+        const wrap = document.createElement("div");
+        wrap.id = "chatTyping";
+        wrap.className = "flex gap-2 items-end";
+        wrap.innerHTML = `
+          <div class="w-7 h-7 rounded-full bg-primary/10 flex items-center justify-center shrink-0">
+            <i class="ph-duotone ph-chat-circle-dots text-sm text-primary"></i>
+          </div>
+          <div class="rounded-2xl rounded-bl-sm bg-card border border-border px-3.5 py-2.5 text-sm">
+            <span class="inline-flex gap-1">
+              <span class="dot w-1.5 h-1.5 rounded-full bg-muted-foreground inline-block" style="animation: dotPulse 1.4s ease-in-out infinite;"></span>
+              <span class="dot w-1.5 h-1.5 rounded-full bg-muted-foreground inline-block" style="animation: dotPulse 1.4s ease-in-out infinite 0.2s;"></span>
+              <span class="dot w-1.5 h-1.5 rounded-full bg-muted-foreground inline-block" style="animation: dotPulse 1.4s ease-in-out infinite 0.4s;"></span>
+            </span>
+          </div>`;
+        container.appendChild(wrap);
+        container.scrollTop = container.scrollHeight;
+      }
+      function removeTyping() {
+        const t = document.getElementById("chatTyping");
+        if (t) t.remove();
+      }
+
+      // Respuestas pre-programadas según palabras clave
+      const chatAnswers = [
+        {
+          match: /(m6|m8|tornill).*(servir|valer|sustitu|cambi)|sustitu.*tornill|tornill.*sustitu/i,
+          reply: `<strong>Sí, normalmente puedes sustituir M6 por M8</strong> si el agujero lo admite (o lo perforas un poco más). Cosas a tener en cuenta:
+            <ul class="list-disc pl-4 mt-1.5 space-y-0.5 text-xs text-muted-foreground">
+              <li>El M8 es más grueso → más sujeción, menos riesgo de pasarse de apriete</li>
+              <li>Si el grosor del panel es ≤ 1.5 cm, mejor no subir tanto el diámetro</li>
+              <li>Para juntas vistas, el M8 quedará más visible</li>
+            </ul>`,
+        },
+        {
+          match: /(contrachapado|dm|mdf).*(trasero|fondo|en lugar|sustitu|cambi|mejor)/i,
+          reply: `Para un <strong>trasero de estantería</strong> ambos funcionan, pero:
+            <ul class="list-disc pl-4 mt-1.5 space-y-0.5 text-xs text-muted-foreground">
+              <li><strong>Contrachapado</strong>: más resistente a humedad, no se hincha. Se ve la veta. Ideal si quedará visto o en zonas húmedas.</li>
+              <li><strong>DM/MDF</strong>: más barato, superficie lisa para pintar. Se daña con humedad. Mejor para muebles interiores y pintados.</li>
+            </ul>
+            Para una estantería de salón cualquiera de los dos vale.`,
+        },
+        {
+          match: /(barniz|acabado|protec).*(pino|madera)/i,
+          reply: `Para <strong>pino macizo</strong> en interior tienes 3 opciones según el acabado que busques:
+            <ul class="list-disc pl-4 mt-1.5 space-y-0.5 text-xs text-muted-foreground">
+              <li><strong>Aceite (linaza, tung)</strong>: tacto natural, fácil de retocar</li>
+              <li><strong>Barniz al agua</strong>: sin olor, seca rápido, brillo medio</li>
+              <li><strong>Cera</strong>: mate, sedoso, requiere mantenimiento</li>
+            </ul>
+            Si va a recibir golpes (estantería con peso), el barniz al agua de poliuretano es lo más duradero.`,
+        },
+        {
+          match: /(haya|roble|nogal|cerezo).*(usar|sirve|sustitu|cambi|pino)/i,
+          reply: `Puedes sustituir <strong>pino</strong> por otra madera maciza sin problema, pero ten en cuenta:
+            <ul class="list-disc pl-4 mt-1.5 space-y-0.5 text-xs text-muted-foreground">
+              <li><strong>Haya / Roble</strong>: más duras y caras (×1,3-1,7 vs pino), más estables</li>
+              <li><strong>Nogal / Cerezo</strong>: nobles, mucho más caras (×2)</li>
+              <li>El peso final del mueble cambia bastante</li>
+            </ul>
+            Si subes de gama, actualiza también el material en la lista para que el presupuesto se recalcule.`,
+        },
+        {
+          match: /(tarug|espiga|union)/i,
+          reply: `Los <strong>tarugos de Ø 8 mm</strong> son lo más común para uniones de paneles. Consejos:
+            <ul class="list-disc pl-4 mt-1.5 space-y-0.5 text-xs text-muted-foreground">
+              <li>Perfora 1-2 mm más profundo que la mitad del tarugo (para cola)</li>
+              <li>Usa una plantilla de centrar — un mm de desvío y no encaja</li>
+              <li>Cola blanca de carpintero (PVA) es suficiente</li>
+            </ul>`,
+        },
+      ];
+
+      function getBotReply(text) {
+        for (const a of chatAnswers) {
+          if (a.match.test(text)) return a.reply;
+        }
+        return `Es una buena pregunta. En este mockup mis respuestas están pre-programadas para unos cuantos temas (tornillos, materiales, acabado, herrajes). Cuando esté conectado a un LLM real, podré ayudarte con cualquier duda de carpintería 🪵`;
+      }
+
+      function sendChatMessage(e) {
+        e.preventDefault();
+        const input = document.getElementById("chatInput");
+        const text = input.value.trim();
+        if (!text) return;
+        appendChatMessage("user", text);
+        input.value = "";
+        appendTyping();
+        setTimeout(
+          () => {
+            removeTyping();
+            appendChatMessage("bot", getBotReply(text));
+          },
+          900 + Math.random() * 600,
+        );
+      }
+
+      function askSuggested(text) {
+        document.getElementById("chatInput").value = text;
+        const ev = new Event("submit");
+        ev.preventDefault = () => {};
+        sendChatMessage(ev);
+      }
+
+      // ============================================================
+      // Modal "Editar pieza"
+      // ============================================================
+      // Factores de precio relativos a "Pino macizo" (base 1.0)
+      const materialFactors = {
+        "Pino macizo": 1.0,
+        "Roble macizo": 1.7,
+        Haya: 1.3,
+        "Madera de haya": 1.3,
+        Nogal: 2.1,
+        Cerezo: 1.8,
+        Castaño: 1.4,
+        Contrachapado: 0.78,
+        "DM / MDF": 0.55,
+        Aglomerado: 0.45,
+        "Tablero alistonado": 1.1,
+      };
+
+      let editingRow = null;
+      let editingState = {}; // valores originales para calcular factores
+
+      function fmtEur(n) {
+        return (
+          n
+            .toFixed(2)
+            .replace(".", ",")
+            .replace(/\B(?=(\d{3})+(?!\d))/g, ".") + " €"
+        );
+      }
+
+      function parseEur(text) {
+        // "36,00 €" → 36.00
+        return parseFloat(text.replace(/[^0-9,]/g, "").replace(",", ".")) || 0;
+      }
+
+      function volume(shape, dims) {
+        if (shape === "cylinder") {
+          return Math.PI * Math.pow(dims.d / 2, 2) * dims.h;
+        }
+        if (shape === "panel") {
+          return dims.w * dims.h * dims.t;
+        }
+        return null;
+      }
+
+      function openEditPiece(button) {
+        const row = button.closest("tr");
+        editingRow = row;
+
+        const shape = row.dataset.shape || "panel";
+        const isHardware = shape.startsWith("hardware");
+        const isCylinder = shape === "cylinder";
+
+        const cells = row.querySelectorAll("td");
+        // Estructura: [0]Pieza [1]Dims [2]Material [3]Uds [4]€ud [5]€total [6]Acciones
+        const nameSpan = cells[0].querySelector("span:last-child");
+        const name = nameSpan ? nameSpan.textContent.trim() : "";
+        const material = cells[2].textContent.trim();
+        const qty = parseInt(cells[3].textContent.trim()) || 1;
+        const precioUd = parseEur(cells[4].textContent);
+
+        // Mostrar/ocultar fieldsets de dimensiones
+        const dimsPanel = document.getElementById("editDimsPanel");
+        const dimsCyl = document.getElementById("editDimsCylinder");
+
+        if (isHardware) {
+          dimsPanel.classList.add("hidden");
+          dimsCyl.classList.add("hidden");
+        } else if (isCylinder) {
+          dimsPanel.classList.add("hidden");
+          dimsCyl.classList.remove("hidden");
+          document.getElementById("editD").value = parseFloat(row.dataset.d);
+          document.getElementById("editCylH").value = parseFloat(row.dataset.h);
+        } else {
+          dimsPanel.classList.remove("hidden");
+          dimsCyl.classList.add("hidden");
+          document.getElementById("editW").value = parseFloat(row.dataset.w);
+          document.getElementById("editH").value = parseFloat(row.dataset.h);
+          document.getElementById("editT").value = parseFloat(row.dataset.t);
+        }
+
+        document.getElementById("editName").value = name;
+        // Si el material original no está en el select (ej. "Acero" de un herraje),
+        // intentamos seleccionarlo igualmente; si no existe, queda el primero.
+        const matSelect = document.getElementById("editMaterial");
+        const hasMaterial = Array.from(matSelect.options).some((o) => o.value === material);
+        matSelect.value = hasMaterial ? material : matSelect.options[0].value;
+        document.getElementById("editQty").value = qty;
+
+        // Estado original para cálculos relativos
+        editingState = {
+          shape,
+          isHardware,
+          isCylinder,
+          material,
+          precioUdOriginal: precioUd,
+          volumeOriginal: isHardware
+            ? null
+            : isCylinder
+              ? volume("cylinder", {
+                  d: parseFloat(row.dataset.d),
+                  h: parseFloat(row.dataset.h),
+                })
+              : volume("panel", {
+                  w: parseFloat(row.dataset.w),
+                  h: parseFloat(row.dataset.h),
+                  t: parseFloat(row.dataset.t),
+                }),
+        };
+
+        updateEditPrice();
+        document.getElementById("editPieceModal").showModal();
+      }
+
+      function getCurrentDimsAndVolume() {
+        const { shape, isCylinder } = editingState;
+        if (isCylinder) {
+          const d = parseFloat(document.getElementById("editD").value);
+          const h = parseFloat(document.getElementById("editCylH").value);
+          return {
+            dims: { d, h },
+            volume: d && h ? volume("cylinder", { d, h }) : null,
+            label: `Ø ${d} × ${h} cm`,
+          };
+        }
+        if (shape === "panel") {
+          const w = parseFloat(document.getElementById("editW").value);
+          const h = parseFloat(document.getElementById("editH").value);
+          const t = parseFloat(document.getElementById("editT").value);
+          return {
+            dims: { w, h, t },
+            volume: w && h && t ? volume("panel", { w, h, t }) : null,
+            label: `${w} × ${h} × ${t} cm`,
+          };
+        }
+        return { dims: null, volume: null, label: "—" };
+      }
+
+      function calcNewPrecioUd() {
+        const { isHardware, material: matOrig, precioUdOriginal, volumeOriginal } = editingState;
+        const matNew = document.getElementById("editMaterial").value;
+
+        if (isHardware) {
+          // Para herrajes el precio_ud no cambia con material ni dimensiones,
+          // solo afecta a la cantidad. Si Paco cambia el material, lo respetamos
+          // pero no recalculamos.
+          return precioUdOriginal;
+        }
+
+        const factorOrig = materialFactors[matOrig] || 1;
+        const factorNew = materialFactors[matNew] || 1;
+
+        const { volume: volNew } = getCurrentDimsAndVolume();
+        const factorVol = volNew && volumeOriginal ? volNew / volumeOriginal : 1;
+
+        return precioUdOriginal * (factorNew / factorOrig) * factorVol;
+      }
+
+      function updateEditPrice() {
+        const qty = parseInt(document.getElementById("editQty").value) || 1;
+        const precioUd = calcNewPrecioUd();
+        const precioTotal = precioUd * qty;
+        document.getElementById("editPrecioUd").textContent = fmtEur(precioUd);
+        document.getElementById("editPrecioTotal").textContent = fmtEur(precioTotal);
+      }
+
+      function saveEditPiece() {
+        if (!editingRow) return;
+
+        const name = document.getElementById("editName").value.trim();
+        const material = document.getElementById("editMaterial").value;
+        const qty = parseInt(document.getElementById("editQty").value);
+
+        if (!name) {
+          showToast("El nombre no puede estar vacío", "error");
+          return;
+        }
+        if (!qty || qty < 1 || qty > 99) {
+          showToast("La cantidad debe estar entre 1 y 99", "error");
+          return;
+        }
+
+        const { isHardware, isCylinder } = editingState;
+
+        // Validación dimensiones
+        if (!isHardware) {
+          const { dims } = getCurrentDimsAndVolume();
+          if (isCylinder) {
+            if (!dims.d || !dims.h || dims.d < 1 || dims.d > 30 || dims.h < 1 || dims.h > 400) {
+              showToast("Comprueba las dimensiones del cilindro", "error");
+              return;
+            }
+          } else {
+            if (
+              !dims.w ||
+              !dims.h ||
+              !dims.t ||
+              dims.w < 1 ||
+              dims.w > 400 ||
+              dims.h < 1 ||
+              dims.h > 400 ||
+              dims.t < 0.3 ||
+              dims.t > 10
+            ) {
+              showToast("Comprueba las dimensiones", "error");
+              return;
+            }
+          }
+        }
+
+        const precioUd = calcNewPrecioUd();
+        const precioTotal = precioUd * qty;
+
+        // Actualizar fila
+        const cells = editingRow.querySelectorAll("td");
+
+        // Nombre
+        const nameSpan = cells[0].querySelector("span:last-child");
+        if (nameSpan) nameSpan.textContent = name;
+
+        // Dimensiones + data attributes en la <tr>
+        if (!isHardware) {
+          const { dims, label } = getCurrentDimsAndVolume();
+          cells[1].textContent = label;
+          if (isCylinder) {
+            editingRow.dataset.d = dims.d;
+            editingRow.dataset.h = dims.h;
+          } else {
+            editingRow.dataset.w = dims.w;
+            editingRow.dataset.h = dims.h;
+            editingRow.dataset.t = dims.t;
+          }
+        }
+
+        // Material, cantidad, precios
+        cells[2].textContent = material;
+        cells[3].textContent = qty;
+        cells[4].textContent = fmtEur(precioUd);
+        cells[5].textContent = fmtEur(precioTotal);
+
+        document.getElementById("editPieceModal").close();
+        showToast("Pieza actualizada");
+        editingRow = null;
+        editingState = {};
+
+        recomputeFooterTotal();
+      }
+
+      function recomputeFooterTotal() {
+        let total = 0;
+        document.querySelectorAll("#piecesTableBody tr").forEach((row) => {
+          const cells = row.querySelectorAll("td");
+          if (cells.length >= 6) {
+            total += parseEur(cells[5].textContent);
+          }
+        });
+        const footerSpan = document.querySelector("footer .font-semibold.tabular-nums");
+        if (footerSpan) footerSpan.textContent = fmtEur(total);
+      }
+
+      // ============================================================
+      // Modal "Generar planos" · selección + loading
+      // ============================================================
+      function togglePlanosAll(masterCheckbox) {
+        const checks = document.querySelectorAll(".planos-check");
+        checks.forEach((c) => (c.checked = masterCheckbox.checked));
+        updatePlanosCount();
+      }
+
+      function syncSelectAll() {
+        const checks = document.querySelectorAll(".planos-check");
+        const all = Array.from(checks).every((c) => c.checked);
+        document.getElementById("selectAllPlanos").checked = all;
+        updatePlanosCount();
+      }
+
+      function updatePlanosCount() {
+        const checked = document.querySelectorAll(".planos-check:checked").length;
+        const countEl = document.getElementById("planosCount");
+        countEl.textContent =
+          checked === 0
+            ? "Ninguna pieza seleccionada"
+            : checked === 1
+              ? "1 pieza seleccionada"
+              : `${checked} piezas seleccionadas`;
+      }
+
+      const planosMessages = [
+        "Calculando cotas…",
+        "Generando vistas técnicas…",
+        "Optimizando plantillas de corte…",
+        "Exportando PDFs…",
+      ];
+
+      function startGeneratingPlanos() {
+        const selected = document.querySelectorAll(".planos-check:checked");
+        if (selected.length === 0) {
+          showToast("Selecciona al menos una pieza", "warning");
+          return;
+        }
+
+        // Cerrar modal de selección, abrir el de loading
+        document.getElementById("planosModal").close();
+        document.getElementById("planosProgress").style.width = "0%";
+        const msgEl = document.getElementById("planosLoadingMsg");
+        msgEl.textContent = planosMessages[0];
+        document.getElementById("planosLoadingModal").showModal();
+
+        let progress = 0;
+        let currentMsg = 0;
+        const total = selected.length;
+        const interval = setInterval(() => {
+          progress += Math.random() * 6 + 3;
+          if (progress >= 100) progress = 100;
+          document.getElementById("planosProgress").style.width = progress + "%";
+
+          // Rotar mensaje según progreso
+          const targetMsg = Math.min(
+            Math.floor(progress / (100 / planosMessages.length)),
+            planosMessages.length - 1,
+          );
+          if (targetMsg !== currentMsg) {
+            currentMsg = targetMsg;
+            msgEl.style.opacity = "0";
+            setTimeout(() => {
+              msgEl.textContent = planosMessages[currentMsg];
+              msgEl.style.opacity = "1";
+            }, 200);
+          }
+
+          if (progress >= 100) {
+            clearInterval(interval);
+            setTimeout(() => {
+              document.getElementById("planosLoadingModal").close();
+              showToast(
+                `${total} ${total === 1 ? "plano generado" : "planos generados"} (PDF descargado)`,
+                "success",
+              );
+            }, 500);
+          }
+        }, 220);
+      }
+    </script>
+  </body>
+</html>

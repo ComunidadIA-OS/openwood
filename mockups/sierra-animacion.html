@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>OpenWood · Animación sierra</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Figtree:wght@300..900&display=swap"
+    />
+    <style type="text/tailwindcss">
+      @theme {
+        --color-background: oklch(100% 0 0);
+        --color-foreground: oklch(21% 0.006 285.885);
+        --color-card: oklch(100% 0 0);
+        --color-primary: #f34700;
+        --color-muted: oklch(96% 0 0);
+        --color-muted-foreground: oklch(50% 0.01 285);
+        --color-border: oklch(92% 0 0);
+      }
+    </style>
+    <style>
+      :root,
+      body,
+      html {
+        font-family:
+          "Figtree",
+          system-ui,
+          -apple-system,
+          "Segoe UI",
+          Roboto,
+          "Helvetica Neue",
+          Arial,
+          sans-serif;
+      }
+
+      /* === Sierra oscilando (corte horizontal) === */
+      .saw {
+        animation: saw-cut 0.28s ease-in-out infinite alternate;
+        transform-origin: center;
+      }
+      @keyframes saw-cut {
+        from {
+          transform: translateX(-3px) rotate(-1deg);
+        }
+        to {
+          transform: translateX(3px) rotate(1deg);
+        }
+      }
+
+      /* === Sierra "mordiendo" verticalmente === */
+      .saw-bite {
+        animation: saw-bite 0.5s ease-in-out infinite;
+        transform-origin: center;
+      }
+      @keyframes saw-bite {
+        0%,
+        100% {
+          transform: translateY(0);
+        }
+        50% {
+          transform: translateY(5px);
+        }
+      }
+
+      /* === Partícula de serrín === */
+      .sawdust {
+        position: absolute;
+        width: var(--size, 5px);
+        height: var(--size, 5px);
+        background: var(--bg, #d4a574);
+        border-radius: 1px;
+        opacity: 0;
+        pointer-events: none;
+        animation: sawdust-fly var(--duration, 1.4s) cubic-bezier(0.3, 0.2, 0.7, 1) forwards;
+      }
+      @keyframes sawdust-fly {
+        0% {
+          opacity: 0;
+          transform: translate(0, 0) rotate(0deg) scale(0.5);
+        }
+        8% {
+          opacity: 1;
+          transform: translate(calc(var(--vx) * 0.1), calc(var(--vy) * -0.1))
+            rotate(calc(var(--rot) * 0.1)) scale(1);
+        }
+        100% {
+          opacity: 0;
+          transform: translate(var(--vx), var(--vy)) rotate(var(--rot)) scale(0.7);
+        }
+      }
+    </style>
+    <style>
+      /* === Transiciones entre páginas === */
+      @view-transition {
+        navigation: auto;
+      }
+      body {
+        animation: pageEnter 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+      }
+      @keyframes pageEnter {
+        from {
+          opacity: 0;
+          transform: translateY(6px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+    </style>
+  </head>
+
+  <body class="min-h-screen bg-background text-foreground antialiased">
+    <header class="border-b border-border">
+      <div class="mx-auto flex max-w-5xl items-center justify-between px-8 py-5">
+        <div class="flex items-center gap-3">
+          <img src="openwood-logo.svg" alt="OpenWood" class="h-5 w-auto" />
+          <span class="text-muted-foreground">·</span>
+          <h1 class="text-base font-semibold">Animación de la sierra</h1>
+        </div>
+        <a
+          href="inicio.html"
+          class="text-sm text-muted-foreground transition-colors hover:text-foreground"
+        >
+          ← Volver
+        </a>
+      </div>
+    </header>
+
+    <main class="mx-auto max-w-5xl px-8 py-10">
+      <p class="mb-10 max-w-2xl text-sm text-muted-foreground">
+        Dos variantes de la sierra animada generando serrín. Cada cuadradito que cae se genera
+        dinámicamente con color y rotación aleatoria. Si te gusta alguna, dime cuál y la integramos
+        donde la quieras (bienvenida, pantalla de carga, etc.).
+      </p>
+
+      <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
+        <!-- ============== Variante A · oscilación horizontal ============== -->
+        <div class="overflow-hidden rounded-lg border border-border bg-card">
+          <div class="border-b border-border px-5 py-4">
+            <p class="mb-1 text-xs font-semibold tracking-wider text-muted-foreground uppercase">
+              Variante A
+            </p>
+            <h3 class="text-base font-semibold">Sierra oscilando</h3>
+            <p class="mt-1 text-xs text-muted-foreground">
+              Movimiento horizontal corto (vaivén), serrín cayendo en abanico.
+            </p>
+          </div>
+          <div
+            id="stageA"
+            class="relative flex items-center justify-center bg-muted/40"
+            style="height: 320px; overflow: hidden"
+          >
+            <!-- Sierra (path del icono OpenWood) -->
+            <svg
+              class="saw"
+              viewBox="0 0 80 51"
+              width="160"
+              height="102"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                fill-rule="evenodd"
+                clip-rule="evenodd"
+                d="M4.11578 17.1003C9.78817 12.259 15.2324 14.7265 21.7654 14.0171L25.0123 14.0517L40.6851 14.0621C43.2734 14.0632 46.4477 14.1471 48.9744 14.0393C54.9872 14.284 61.0021 14.145 67.0163 14.1773C69.5558 14.191 72.533 14.0814 75.0416 14.2342C73.38 17.6058 70.4326 22.323 68.4804 25.7332L64.4506 32.7308C63.7976 33.8695 62.9939 35.4301 62.2879 36.4756C60.6628 34.1342 59.2347 31.1329 57.7377 28.6577C57.1076 27.617 56.3727 26.1222 55.5857 25.2324C53.3783 28.2396 51.1325 33.1433 48.9714 36.4445C47.5514 34.3645 46.3321 31.9372 44.938 29.7685L42.3157 25.2133L35.6692 36.7449L29.0176 25.2241C26.8303 29.0123 24.6088 32.9972 22.3629 36.7324L15.8211 36.7526C11.6131 36.7651 9.03463 37.1087 5.35622 34.7208L3.99066 33.6565C3.76746 33.3079 2.61517 31.9951 2.28754 31.606C2.19963 31.2979 1.77172 30.5371 1.61038 30.1996C-0.427693 25.9338 0.454326 21.4664 3.32678 17.9273L3.96513 17.2378L4.11578 17.1003ZM11.8996 18.2716C8.01585 18.2716 4.86762 21.4582 4.8675 25.389C4.86755 29.3199 8.01581 32.5064 11.8996 32.5064H14.7124L14.7124 18.2716H11.8996Z"
+                fill="#F34700"
+                stroke="#F34700"
+              />
+            </svg>
+          </div>
+        </div>
+
+        <!-- ============== Variante B · mordiendo verticalmente ============== -->
+        <div class="overflow-hidden rounded-lg border border-border bg-card">
+          <div class="border-b border-border px-5 py-4">
+            <p class="mb-1 text-xs font-semibold tracking-wider text-muted-foreground uppercase">
+              Variante B
+            </p>
+            <h3 class="text-base font-semibold">Sierra mordiendo</h3>
+            <p class="mt-1 text-xs text-muted-foreground">
+              Movimiento vertical (sube y baja), serrín saltando en explosión.
+            </p>
+          </div>
+          <div
+            id="stageB"
+            class="relative flex items-center justify-center bg-muted/40"
+            style="height: 320px; overflow: hidden"
+          >
+            <svg
+              class="saw-bite"
+              viewBox="0 0 80 51"
+              width="160"
+              height="102"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                fill-rule="evenodd"
+                clip-rule="evenodd"
+                d="M4.11578 17.1003C9.78817 12.259 15.2324 14.7265 21.7654 14.0171L25.0123 14.0517L40.6851 14.0621C43.2734 14.0632 46.4477 14.1471 48.9744 14.0393C54.9872 14.284 61.0021 14.145 67.0163 14.1773C69.5558 14.191 72.533 14.0814 75.0416 14.2342C73.38 17.6058 70.4326 22.323 68.4804 25.7332L64.4506 32.7308C63.7976 33.8695 62.9939 35.4301 62.2879 36.4756C60.6628 34.1342 59.2347 31.1329 57.7377 28.6577C57.1076 27.617 56.3727 26.1222 55.5857 25.2324C53.3783 28.2396 51.1325 33.1433 48.9714 36.4445C47.5514 34.3645 46.3321 31.9372 44.938 29.7685L42.3157 25.2133L35.6692 36.7449L29.0176 25.2241C26.8303 29.0123 24.6088 32.9972 22.3629 36.7324L15.8211 36.7526C11.6131 36.7651 9.03463 37.1087 5.35622 34.7208L3.99066 33.6565C3.76746 33.3079 2.61517 31.9951 2.28754 31.606C2.19963 31.2979 1.77172 30.5371 1.61038 30.1996C-0.427693 25.9338 0.454326 21.4664 3.32678 17.9273L3.96513 17.2378L4.11578 17.1003ZM11.8996 18.2716C8.01585 18.2716 4.86762 21.4582 4.8675 25.389C4.86755 29.3199 8.01581 32.5064 11.8996 32.5064H14.7124L14.7124 18.2716H11.8996Z"
+                fill="#F34700"
+                stroke="#F34700"
+              />
+            </svg>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <script>
+      // Paleta de colores del serrín: tonos cálidos de madera + naranja marca
+      const colors = [
+        "#f34700", // primary
+        "#c93400", // primary darker
+        "#d4a574", // madera media
+        "#b8956a", // madera oscura
+        "#f0d59c", // madera clara
+        "#e8c08a", // madera tibia
+      ];
+
+      function rand(min, max) {
+        return Math.random() * (max - min) + min;
+      }
+
+      // ============================================================
+      // Variante A: serrín cae en abanico hacia abajo
+      // ============================================================
+      function spawnSawdustA(container) {
+        const stage = container.getBoundingClientRect();
+        const center = { x: stage.width / 2, y: stage.height / 2 + 35 };
+
+        const p = document.createElement("div");
+        p.className = "sawdust";
+        const size = rand(3, 7);
+        p.style.setProperty("--size", size + "px");
+        p.style.setProperty("--bg", colors[Math.floor(rand(0, colors.length))]);
+        p.style.setProperty("--vx", rand(-50, 50) + "px");
+        p.style.setProperty("--vy", rand(90, 160) + "px");
+        p.style.setProperty("--rot", rand(-540, 540) + "deg");
+        p.style.setProperty("--duration", rand(1.1, 1.7) + "s");
+        p.style.left = center.x + "px";
+        p.style.top = center.y + "px";
+        container.appendChild(p);
+        setTimeout(() => p.remove(), 1800);
+      }
+
+      // ============================================================
+      // Variante B: serrín salta en explosión radial
+      // ============================================================
+      function spawnSawdustB(container) {
+        const stage = container.getBoundingClientRect();
+        const center = { x: stage.width / 2, y: stage.height / 2 + 30 };
+
+        const p = document.createElement("div");
+        p.className = "sawdust";
+        const size = rand(4, 8);
+        const angle = rand(-Math.PI / 3, Math.PI + Math.PI / 3); // hemisferio inferior amplio
+        const speed = rand(60, 130);
+        p.style.setProperty("--size", size + "px");
+        p.style.setProperty("--bg", colors[Math.floor(rand(0, colors.length))]);
+        p.style.setProperty("--vx", Math.cos(angle) * speed + "px");
+        p.style.setProperty("--vy", Math.abs(Math.sin(angle)) * speed + "px");
+        p.style.setProperty("--rot", rand(-720, 720) + "deg");
+        p.style.setProperty("--duration", rand(1, 1.5) + "s");
+        p.style.left = center.x + "px";
+        p.style.top = center.y + "px";
+        container.appendChild(p);
+        setTimeout(() => p.remove(), 1600);
+      }
+
+      // Loop generadores
+      const stageA = document.getElementById("stageA");
+      const stageB = document.getElementById("stageB");
+
+      setInterval(() => {
+        // Var A: 2-3 partículas por ciclo
+        spawnSawdustA(stageA);
+        if (Math.random() > 0.5) spawnSawdustA(stageA);
+      }, 90);
+
+      setInterval(() => {
+        // Var B: 3-5 partículas en cada "mordida" (cada 500ms)
+        for (let i = 0; i < 4; i++) {
+          spawnSawdustB(stageB);
+        }
+      }, 500);
+    </script>
+  </body>
+</html>

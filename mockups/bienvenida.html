@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>OpenWood · Bienvenido</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <link
+      rel="stylesheet"
+      href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/regular/style.css"
+    />
+    <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/bold/style.css" />
+    <link
+      rel="stylesheet"
+      href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/duotone/style.css"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Figtree:wght@300..900&display=swap"
+    />
+    <style type="text/tailwindcss">
+      @theme {
+        --color-background: oklch(100% 0 0);
+        --color-foreground: oklch(21% 0.006 285.885);
+        --color-card: oklch(100% 0 0);
+        --color-primary: #f34700;
+        --color-primary-foreground: oklch(100% 0 0);
+        --color-muted: oklch(96% 0 0);
+        --color-muted-foreground: oklch(50% 0.01 285);
+        --color-accent: oklch(96% 0 0);
+        --color-border: oklch(92% 0 0);
+        --color-input: oklch(92% 0 0);
+        --color-ring: #f34700;
+        --radius: 0.5rem;
+      }
+    </style>
+    <style>
+      :root,
+      body,
+      html {
+        font-family:
+          "Figtree",
+          system-ui,
+          -apple-system,
+          "Segoe UI",
+          Roboto,
+          "Helvetica Neue",
+          Arial,
+          sans-serif;
+      }
+      .fade-in {
+        opacity: 0;
+        transform: translateY(10px);
+        animation: fadeIn 0.6s ease-out 0.1s forwards;
+      }
+      .fade-in-delayed {
+        opacity: 0;
+        transform: translateY(10px);
+        animation: fadeIn 0.6s ease-out 0.35s forwards;
+      }
+      @keyframes fadeIn {
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+    </style>
+    <style>
+      /* === Transiciones entre páginas === */
+      @view-transition {
+        navigation: auto;
+      }
+      body {
+        animation: pageEnter 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+      }
+      @keyframes pageEnter {
+        from {
+          opacity: 0;
+          transform: translateY(6px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+    </style>
+  </head>
+
+  <body class="min-h-screen bg-background text-foreground antialiased">
+    <main class="flex min-h-screen flex-col items-center justify-center px-6 py-10">
+      <!-- Logo arriba -->
+      <div class="mb-10 fade-in">
+        <img src="openwood-logo.svg" alt="OpenWood" class="h-7 w-auto" />
+      </div>
+
+      <!-- Card de bienvenida -->
+      <div class="fade-in-delayed w-full max-w-md">
+        <div class="mb-8 text-center">
+          <div class="mb-5 flex justify-center">
+            <div class="flex size-16 items-center justify-center rounded-2xl bg-primary/10">
+              <i class="ph-duotone ph-hand-waving text-3xl text-primary"></i>
+            </div>
+          </div>
+          <h1 class="mb-3 text-3xl font-bold tracking-tight text-balance">Bienvenido a OpenWood</h1>
+          <p class="text-base leading-relaxed text-balance text-muted-foreground">
+            Antes de empezar, queremos saber tu nombre y el de tu taller. Aparecerán en los
+            presupuestos y planos que generes.
+          </p>
+        </div>
+
+        <form
+          onsubmit="saveProfileAndContinue(event)"
+          class="space-y-4 rounded-lg border border-border bg-card p-6"
+        >
+          <div class="space-y-1.5">
+            <label for="userName" class="text-sm leading-none font-medium"> Tu nombre </label>
+            <input
+              id="userName"
+              type="text"
+              placeholder="Ej. Paco García"
+              required
+              autocomplete="name"
+              autofocus
+              class="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none"
+            />
+          </div>
+
+          <div class="space-y-1.5">
+            <label for="workshopName" class="text-sm leading-none font-medium">
+              Nombre del taller
+            </label>
+            <input
+              id="workshopName"
+              type="text"
+              placeholder="Ej. Carpintería García"
+              required
+              autocomplete="organization"
+              class="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none"
+            />
+          </div>
+
+          <button
+            type="submit"
+            class="mt-2 inline-flex h-11 w-full items-center justify-center gap-2 rounded-md bg-primary px-6 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
+          >
+            Empezar
+            <i class="ph-bold ph-arrow-right"></i>
+          </button>
+        </form>
+
+        <p class="mt-5 text-center text-xs text-muted-foreground">
+          <i class="ph ph-info align-[-2px]"></i>
+          Logo, teléfono y dirección los podrás añadir más tarde desde
+          <span class="font-medium text-foreground">Mi taller</span>.
+        </p>
+
+        <p class="mt-2 text-center text-xs text-muted-foreground">
+          Estos datos se guardan
+          <span class="font-medium text-foreground">solo en tu equipo</span>.
+        </p>
+      </div>
+    </main>
+
+    <script src="toast.js"></script>
+    <script>
+      // Si ya hay perfil guardado, salta directamente al inicio
+      if (localStorage.getItem("openwood_profile")) {
+        window.location.replace("inicio.html");
+      }
+
+      function saveProfileAndContinue(e) {
+        e.preventDefault();
+        const userName = document.getElementById("userName").value.trim();
+        const workshopName = document.getElementById("workshopName").value.trim();
+        const profile = {
+          userName,
+          workshopName,
+          phone: "",
+          address: "",
+          logo: "",
+        };
+        localStorage.setItem("openwood_profile", JSON.stringify(profile));
+        queueToast(`¡Hola ${userName.split(" ")[0]}!`);
+        window.location.href = "inicio.html";
+      }
+    </script>
+  </body>
+</html>

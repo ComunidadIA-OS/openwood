@@ -1,0 +1,493 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>OpenWood · Inicio</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <link
+      rel="stylesheet"
+      href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/regular/style.css"
+    />
+    <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/bold/style.css" />
+    <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/fill/style.css" />
+    <link
+      rel="stylesheet"
+      href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/duotone/style.css"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Figtree:wght@300..900&display=swap"
+    />
+    <style type="text/tailwindcss">
+      @theme {
+        --color-background: oklch(100% 0 0);
+        --color-foreground: oklch(21% 0.006 285.885);
+
+        --color-card: oklch(100% 0 0);
+        --color-card-foreground: oklch(21% 0.006 285.885);
+
+        --color-popover: oklch(100% 0 0);
+        --color-popover-foreground: oklch(21% 0.006 285.885);
+
+        --color-primary: #f34700;
+        --color-primary-foreground: oklch(100% 0 0);
+
+        --color-secondary: oklch(96% 0 0);
+        --color-secondary-foreground: oklch(21% 0.006 285.885);
+
+        --color-muted: oklch(96% 0 0);
+        --color-muted-foreground: oklch(50% 0.01 285);
+
+        --color-accent: oklch(96% 0 0);
+        --color-accent-foreground: oklch(21% 0.006 285.885);
+
+        --color-destructive: oklch(50% 0.213 27.518);
+        --color-destructive-foreground: oklch(100% 0 0);
+
+        --color-success: #00776f;
+        --color-success-foreground: oklch(100% 0 0);
+
+        --color-warning: oklch(82% 0.189 84.429);
+        --color-warning-foreground: oklch(41% 0.112 45.904);
+
+        --color-border: oklch(92% 0 0);
+        --color-input: oklch(92% 0 0);
+        --color-ring: #f34700;
+
+        --radius: 0.5rem;
+      }
+    </style>
+    <style>
+      :root,
+      body,
+      html {
+        font-family:
+          "Figtree",
+          system-ui,
+          -apple-system,
+          "Segoe UI",
+          Roboto,
+          "Helvetica Neue",
+          Arial,
+          sans-serif;
+      }
+      dialog::backdrop {
+        background: rgba(0, 0, 0, 0.5);
+        backdrop-filter: blur(2px);
+      }
+      dialog[open] {
+        animation: dialogFade 0.15s ease-out;
+      }
+      @keyframes dialogFade {
+        from {
+          opacity: 0;
+          transform: translateY(8px) scale(0.98);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0) scale(1);
+        }
+      }
+
+      /* === Arco que se dibuja desde arriba en sentido horario + check === */
+      .success-check-bg {
+        transform: scale(0);
+        transform-origin: center;
+        animation: popIn 0.3s cubic-bezier(0.34, 1.56, 0.64, 1) 0.1s forwards;
+      }
+      .spinner-arc {
+        stroke-dasharray: 240;
+        stroke-dashoffset: 240;
+        transform: rotate(-90deg);
+        transform-origin: center;
+        animation: drawCircle 0.9s cubic-bezier(0.4, 0, 0.2, 1) 0.3s forwards;
+      }
+      .success-check-mark {
+        stroke-dasharray: 48;
+        stroke-dashoffset: 48;
+        animation: drawCheck 0.35s cubic-bezier(0.65, 0, 0.45, 1) 1.3s forwards;
+      }
+      .success-modal-text {
+        opacity: 0;
+        transform: translateY(8px);
+        animation: fadeUp 0.4s ease-out 1.5s forwards;
+      }
+      @keyframes popIn {
+        to {
+          transform: scale(1);
+        }
+      }
+      @keyframes drawCircle {
+        to {
+          stroke-dashoffset: 0;
+        }
+      }
+      @keyframes drawCheck {
+        to {
+          stroke-dashoffset: 0;
+        }
+      }
+      @keyframes fadeUp {
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+    </style>
+    <style>
+      /* === Transiciones entre páginas === */
+      @view-transition {
+        navigation: auto;
+      }
+      body {
+        animation: pageEnter 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+      }
+      @keyframes pageEnter {
+        from {
+          opacity: 0;
+          transform: translateY(6px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+    </style>
+  </head>
+
+  <body class="min-h-screen bg-background text-foreground antialiased">
+    <div class="flex h-screen">
+      <!-- ============== SIDEBAR ============== -->
+      <aside class="flex w-60 shrink-0 flex-col border-r border-border bg-card">
+        <!-- Logo -->
+        <div class="flex h-16 shrink-0 items-center border-b border-border px-5">
+          <a href="inicio.html" class="inline-flex items-center" aria-label="OpenWood — Inicio">
+            <img src="openwood-logo.svg" alt="OpenWood" class="h-5 w-auto" />
+          </a>
+        </div>
+
+        <!-- Nav principal -->
+        <nav class="flex-1 p-3">
+          <ul class="space-y-1">
+            <li>
+              <a
+                href="inicio.html"
+                class="flex items-center gap-2.5 rounded-md bg-accent px-3 py-2 text-sm font-semibold text-accent-foreground"
+              >
+                <i class="ph-bold ph-house text-lg"></i>
+                Inicio
+              </a>
+            </li>
+            <li>
+              <a
+                href="proyectos.html"
+                class="flex items-center gap-2.5 rounded-md px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground"
+              >
+                <i class="ph ph-folders text-lg"></i>
+                Proyectos
+              </a>
+            </li>
+            <li>
+              <a
+                href="clientes.html"
+                class="flex items-center gap-2.5 rounded-md px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground"
+              >
+                <i class="ph ph-users text-lg"></i>
+                Clientes
+              </a>
+            </li>
+          </ul>
+        </nav>
+
+        <!-- Nav inferior -->
+        <div class="border-t border-border p-3">
+          <ul class="space-y-1">
+            <li>
+              <a
+                href="perfil.html"
+                class="flex items-center gap-2.5 rounded-md px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground"
+              >
+                <i class="ph ph-storefront text-lg"></i>
+                Mi taller
+              </a>
+            </li>
+            <li>
+              <a
+                href="#"
+                class="flex items-center gap-2.5 rounded-md px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground"
+              >
+                <i class="ph ph-compass text-lg"></i>
+                Tour guiado
+              </a>
+            </li>
+            <li>
+              <a
+                href="#"
+                class="flex items-center gap-2.5 rounded-md px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground"
+              >
+                <i class="ph ph-question text-lg"></i>
+                Ayuda
+              </a>
+            </li>
+          </ul>
+        </div>
+      </aside>
+
+      <!-- ============== MAIN ============== -->
+      <main class="flex flex-1 flex-col overflow-hidden bg-muted/40">
+        <!-- Top bar -->
+        <header
+          class="flex h-16 shrink-0 items-center justify-between border-b border-border bg-background px-8"
+        >
+          <h1 class="text-lg font-semibold">Inicio</h1>
+          <button
+            onclick="document.getElementById('newProjectModal').showModal()"
+            class="inline-flex h-9 items-center justify-center gap-2 rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
+          >
+            <i class="ph-bold ph-plus"></i>
+            Nuevo proyecto
+          </button>
+        </header>
+
+        <!-- Empty state -->
+        <section class="flex flex-1 items-center justify-center overflow-auto p-8">
+          <div class="max-w-md text-center">
+            <div class="mb-6 flex justify-center">
+              <div class="flex size-20 items-center justify-center rounded-2xl bg-primary/10 p-4">
+                <img src="openwood-sierra.svg" alt="" class="h-full w-full object-contain" />
+              </div>
+            </div>
+            <h2 class="mb-3 text-3xl font-bold tracking-tight text-balance">
+              Empieza tu próximo presupuesto en minutos
+            </h2>
+            <p class="mb-8 text-base leading-relaxed text-balance text-muted-foreground">
+              Sube la foto del mueble que te ha pedido tu cliente y OpenWood te devuelve la lista de
+              piezas, materiales y precio.
+            </p>
+            <div class="flex flex-col justify-center gap-3 sm:flex-row">
+              <button
+                onclick="document.getElementById('newProjectModal').showModal()"
+                class="inline-flex h-11 items-center justify-center gap-2 rounded-md bg-primary px-6 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
+              >
+                <i class="ph-bold ph-plus"></i>
+                Crear nuevo proyecto
+              </button>
+              <a
+                href="proyectos.html"
+                class="inline-flex h-11 items-center justify-center gap-2 rounded-md border border-input bg-background px-6 text-sm font-medium transition-colors hover:bg-accent hover:text-accent-foreground"
+              >
+                <i class="ph ph-folders text-lg"></i>
+                Ver mis proyectos
+              </a>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <!-- ============== MODAL: Nuevo proyecto ============== -->
+    <dialog
+      id="newProjectModal"
+      class="m-auto w-full max-w-md rounded-lg border border-border bg-card p-0 text-card-foreground shadow-lg backdrop:bg-black/50"
+    >
+      <form
+        method="dialog"
+        onsubmit="
+          event.preventDefault();
+          handleProjectCreated();
+        "
+        class="flex flex-col"
+      >
+        <!-- Header -->
+        <div class="flex items-start justify-between px-6 pt-6 pb-2">
+          <div>
+            <h2 class="text-lg font-semibold">Nuevo proyecto</h2>
+            <p class="mt-1 text-sm text-muted-foreground">
+              Ponle nombre y elige a qué cliente pertenece.
+            </p>
+          </div>
+          <button
+            type="button"
+            onclick="document.getElementById('newProjectModal').close()"
+            class="-mt-1 -mr-1 inline-flex h-8 w-8 items-center justify-center rounded-md hover:bg-accent"
+            aria-label="Cerrar"
+          >
+            <i class="ph ph-x text-lg"></i>
+          </button>
+        </div>
+
+        <!-- Form -->
+        <div class="space-y-4 px-6 py-4">
+          <!-- Nombre del proyecto -->
+          <div class="space-y-1.5">
+            <label for="projectName" class="text-sm leading-none font-medium">
+              Nombre del proyecto
+            </label>
+            <input
+              id="projectName"
+              type="text"
+              placeholder="Ej. Estantería de salón"
+              required
+              class="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none"
+            />
+          </div>
+
+          <!-- Descripción -->
+          <div class="space-y-1.5">
+            <label for="projectDescription" class="text-sm leading-none font-medium">
+              Descripción
+              <span class="font-normal text-muted-foreground">(opcional)</span>
+            </label>
+            <textarea
+              id="projectDescription"
+              rows="2"
+              placeholder="Ej. Estantería abierta con 4 baldas. El cliente la quiere en pino macizo barnizado mate."
+              class="flex w-full resize-none rounded-md border border-input bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none"
+            ></textarea>
+          </div>
+
+          <!-- Cliente -->
+          <div class="space-y-1.5">
+            <label for="clientSelect" class="text-sm leading-none font-medium"> Cliente </label>
+            <select
+              id="clientSelect"
+              required
+              onchange="toggleNewClient(this.value)"
+              class="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none"
+            >
+              <option value="" disabled selected>Selecciona un cliente</option>
+              <option value="1">Pedro García</option>
+              <option value="2">María López</option>
+              <option value="3">Juan Martínez</option>
+              <option value="4">Laura Ruiz</option>
+              <option value="new">＋ Crear nuevo cliente…</option>
+            </select>
+          </div>
+
+          <!-- Nuevo cliente (oculto por defecto) -->
+          <div
+            id="newClientFields"
+            class="hidden space-y-3 rounded-md border border-dashed border-input bg-muted/30 p-3"
+          >
+            <p class="text-xs font-medium tracking-wider text-muted-foreground uppercase">
+              Nuevo cliente
+            </p>
+            <div class="space-y-1.5">
+              <label for="newClientName" class="text-sm leading-none font-medium"> Nombre </label>
+              <input
+                id="newClientName"
+                type="text"
+                placeholder="Nombre y apellido"
+                class="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none"
+              />
+            </div>
+            <div class="space-y-1.5">
+              <label for="newClientContact" class="text-sm leading-none font-medium">
+                Teléfono o email
+                <span class="font-normal text-muted-foreground">(opcional)</span>
+              </label>
+              <input
+                id="newClientContact"
+                type="text"
+                placeholder="612 345 678"
+                class="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none"
+              />
+            </div>
+          </div>
+        </div>
+
+        <!-- Footer -->
+        <div
+          class="flex items-center justify-end gap-2 border-t border-border bg-muted/30 px-6 py-4"
+        >
+          <button
+            type="button"
+            onclick="document.getElementById('newProjectModal').close()"
+            class="inline-flex h-9 items-center justify-center rounded-md border border-input bg-background px-4 text-sm font-medium transition-colors hover:bg-accent hover:text-accent-foreground"
+          >
+            Cancelar
+          </button>
+          <button
+            type="submit"
+            class="inline-flex h-9 items-center justify-center gap-2 rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
+          >
+            Crear
+            <i class="ph-bold ph-arrow-right"></i>
+          </button>
+        </div>
+      </form>
+    </dialog>
+
+    <!-- ============== MODAL: Proyecto creado (éxito) ============== -->
+    <dialog
+      id="successModal"
+      class="m-auto w-full max-w-sm rounded-lg border border-border bg-card p-0 text-card-foreground shadow-lg backdrop:bg-black/50"
+    >
+      <div class="flex flex-col items-center px-8 py-10 text-center">
+        <!-- Check animado (circunferencia se completa desde abajo) -->
+        <div class="relative mb-6 h-24 w-24">
+          <!-- Halo de fondo que aparece con pop -->
+          <div class="success-check-bg absolute inset-0 rounded-full bg-success/10"></div>
+          <!-- SVG con pista gris + arco verde girando + check -->
+          <svg
+            class="absolute inset-0 h-full w-full"
+            viewBox="0 0 80 80"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <!-- Pista gris fija -->
+            <circle cx="40" cy="40" r="38" stroke="oklch(94% 0 0)" stroke-width="4" fill="none" />
+            <!-- Arco verde que gira como un spinner -->
+            <circle
+              class="spinner-arc"
+              cx="40"
+              cy="40"
+              r="38"
+              stroke="#00776f"
+              stroke-width="4"
+              stroke-linecap="round"
+              fill="none"
+            />
+            <!-- Check verde al terminar -->
+            <path
+              class="success-check-mark"
+              d="M25 41 L36 52 L56 30"
+              stroke="#00776f"
+              stroke-width="5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+        </div>
+
+        <h2 class="success-modal-text text-xl font-semibold">Proyecto creado</h2>
+      </div>
+    </dialog>
+
+    <script src="toast.js"></script>
+    <script>
+      function toggleNewClient(value) {
+        const fields = document.getElementById("newClientFields");
+        if (value === "new") {
+          fields.classList.remove("hidden");
+        } else {
+          fields.classList.add("hidden");
+        }
+      }
+
+      function handleProjectCreated() {
+        // Cierra la modal de "Nuevo proyecto" y abre la de éxito
+        document.getElementById("newProjectModal").close();
+        const success = document.getElementById("successModal");
+        success.showModal();
+        // Tras la animación, redirige a subir-foto
+        setTimeout(() => {
+          window.location.href = "subir-foto.html";
+        }, 1600);
+      }
+    </script>
+  </body>
+</html>

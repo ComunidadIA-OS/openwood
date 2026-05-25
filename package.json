@@ -1,0 +1,25 @@
+{
+  "name": "openwood",
+  "version": "1.0.0",
+  "private": true,
+  "workspaces": [
+    "packages/*",
+    "linter-plugins"
+  ],
+  "scripts": {
+    "build": "turbo run build",
+    "dev": "turbo run dev",
+    "typecheck": "turbo run typecheck",
+    "format": "oxfmt --write .",
+    "knip": "knip",
+    "jscpd": "jscpd ."
+  },
+  "devDependencies": {
+    "jscpd": "^4.0.8",
+    "knip": "^6.1.0",
+    "lefthook": "^2.1.4",
+    "oxfmt": "^0.43.0",
+    "turbo": "^2.9.3"
+  },
+  "packageManager": "npm@11.12.1"
+}

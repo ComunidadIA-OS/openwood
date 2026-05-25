@@ -1,0 +1,403 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>OpenWood · Mi taller</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <link
+      rel="stylesheet"
+      href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/regular/style.css"
+    />
+    <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/bold/style.css" />
+    <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/fill/style.css" />
+    <link
+      rel="stylesheet"
+      href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/duotone/style.css"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Figtree:wght@300..900&display=swap"
+    />
+    <style type="text/tailwindcss">
+      @theme {
+        --color-background: oklch(100% 0 0);
+        --color-foreground: oklch(21% 0.006 285.885);
+        --color-card: oklch(100% 0 0);
+        --color-card-foreground: oklch(21% 0.006 285.885);
+        --color-primary: #f34700;
+        --color-primary-foreground: oklch(100% 0 0);
+        --color-muted: oklch(96% 0 0);
+        --color-muted-foreground: oklch(50% 0.01 285);
+        --color-accent: oklch(96% 0 0);
+        --color-accent-foreground: oklch(21% 0.006 285.885);
+        --color-destructive: oklch(50% 0.213 27.518);
+        --color-success: #00776f;
+        --color-border: oklch(92% 0 0);
+        --color-input: oklch(92% 0 0);
+        --color-ring: #f34700;
+        --radius: 0.5rem;
+      }
+    </style>
+    <style>
+      :root,
+      body,
+      html {
+        font-family:
+          "Figtree",
+          system-ui,
+          -apple-system,
+          "Segoe UI",
+          Roboto,
+          "Helvetica Neue",
+          Arial,
+          sans-serif;
+      }
+    </style>
+    <style>
+      /* === Transiciones entre páginas === */
+      @view-transition {
+        navigation: auto;
+      }
+      body {
+        animation: pageEnter 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+      }
+      @keyframes pageEnter {
+        from {
+          opacity: 0;
+          transform: translateY(6px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+    </style>
+  </head>
+
+  <body class="min-h-screen bg-background text-foreground antialiased">
+    <div class="flex h-screen">
+      <!-- ============== SIDEBAR ============== -->
+      <aside class="flex w-60 shrink-0 flex-col border-r border-border bg-card">
+        <div class="flex h-16 shrink-0 items-center border-b border-border px-5">
+          <a href="inicio.html" class="inline-flex items-center" aria-label="OpenWood — Inicio">
+            <img src="openwood-logo.svg" alt="OpenWood" class="h-5 w-auto" />
+          </a>
+        </div>
+
+        <nav class="flex-1 p-3">
+          <ul class="space-y-1">
+            <li>
+              <a
+                href="inicio.html"
+                class="flex items-center gap-2.5 rounded-md px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground"
+              >
+                <i class="ph ph-house text-lg"></i>
+                Inicio
+              </a>
+            </li>
+            <li>
+              <a
+                href="proyectos.html"
+                class="flex items-center gap-2.5 rounded-md px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground"
+              >
+                <i class="ph ph-folders text-lg"></i>
+                Proyectos
+              </a>
+            </li>
+            <li>
+              <a
+                href="clientes.html"
+                class="flex items-center gap-2.5 rounded-md px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground"
+              >
+                <i class="ph ph-users text-lg"></i>
+                Clientes
+              </a>
+            </li>
+          </ul>
+        </nav>
+
+        <div class="border-t border-border p-3">
+          <ul class="space-y-1">
+            <li>
+              <a
+                href="perfil.html"
+                class="flex items-center gap-2.5 rounded-md bg-accent px-3 py-2 text-sm font-semibold text-accent-foreground"
+              >
+                <i class="ph-bold ph-storefront text-lg"></i>
+                Mi taller
+              </a>
+            </li>
+            <li>
+              <a
+                href="#"
+                class="flex items-center gap-2.5 rounded-md px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground"
+              >
+                <i class="ph ph-compass text-lg"></i>
+                Tour guiado
+              </a>
+            </li>
+            <li>
+              <a
+                href="#"
+                class="flex items-center gap-2.5 rounded-md px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground"
+              >
+                <i class="ph ph-question text-lg"></i>
+                Ayuda
+              </a>
+            </li>
+          </ul>
+        </div>
+      </aside>
+
+      <!-- ============== MAIN ============== -->
+      <main class="flex flex-1 flex-col overflow-hidden bg-muted/40">
+        <!-- Top bar -->
+        <header
+          class="flex h-16 shrink-0 items-center justify-between border-b border-border bg-background px-8"
+        >
+          <div>
+            <h1 class="text-lg leading-tight font-semibold">Mi taller</h1>
+            <p class="text-xs text-muted-foreground">
+              Tus datos aparecerán en presupuestos y planos
+            </p>
+          </div>
+        </header>
+
+        <!-- Contenido -->
+        <section class="flex flex-1 items-center overflow-auto">
+          <div class="mx-auto w-full max-w-6xl px-8 py-8">
+            <form
+              onsubmit="saveProfile(event)"
+              class="grid grid-cols-1 items-stretch gap-6 lg:grid-cols-2"
+            >
+              <!-- Card izquierda: Identidad -->
+              <div class="flex flex-col rounded-lg border border-border bg-card p-7">
+                <h2 class="mb-1 text-lg font-semibold">Identidad</h2>
+                <p class="mb-6 text-sm text-muted-foreground">
+                  Tu nombre, el del taller y tu logo.
+                </p>
+
+                <!-- Logo uploader -->
+                <input
+                  type="file"
+                  id="logoInput"
+                  accept="image/png,image/jpeg,image/svg+xml,image/webp"
+                  class="hidden"
+                  onchange="handleLogoUpload(this)"
+                />
+                <div class="mb-6 flex items-center gap-5 border-b border-border pb-6">
+                  <div
+                    id="logoPreview"
+                    class="flex h-32 w-32 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-border bg-muted p-2"
+                  >
+                    <i class="ph-duotone ph-image-square text-5xl text-muted-foreground"></i>
+                  </div>
+                  <div class="min-w-0 flex-1">
+                    <p class="mb-1 text-sm font-medium">Logo del taller</p>
+                    <p class="mb-3 text-xs text-muted-foreground">
+                      PNG, JPG o SVG · aparecerá en los documentos
+                    </p>
+                    <div class="flex flex-wrap gap-2">
+                      <button
+                        type="button"
+                        onclick="document.getElementById('logoInput').click()"
+                        class="inline-flex h-9 items-center justify-center gap-1.5 rounded-md border border-input bg-background px-3 text-sm font-medium transition-colors hover:bg-accent"
+                      >
+                        <i class="ph ph-upload-simple"></i>
+                        Subir logo
+                      </button>
+                      <button
+                        type="button"
+                        id="removeLogoBtn"
+                        onclick="removeLogo()"
+                        class="hidden inline-flex h-9 items-center justify-center gap-1.5 rounded-md px-3 text-sm font-medium text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive"
+                      >
+                        <i class="ph ph-trash"></i>
+                        Quitar
+                      </button>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="flex-1 space-y-4">
+                  <div class="space-y-1.5">
+                    <label for="userName" class="text-sm leading-none font-medium">
+                      Tu nombre
+                    </label>
+                    <input
+                      id="userName"
+                      type="text"
+                      placeholder="Ej. Paco García"
+                      required
+                      class="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none"
+                    />
+                  </div>
+
+                  <div class="space-y-1.5">
+                    <label for="workshopName" class="text-sm leading-none font-medium">
+                      Nombre del taller
+                    </label>
+                    <input
+                      id="workshopName"
+                      type="text"
+                      placeholder="Ej. Carpintería García"
+                      required
+                      class="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              <!-- Card derecha: Contacto -->
+              <div class="flex flex-col rounded-lg border border-border bg-card p-7">
+                <h2 class="mb-1 text-lg font-semibold">Contacto</h2>
+                <p class="mb-6 text-sm text-muted-foreground">
+                  Para que tu cliente sepa cómo encontrarte.
+                </p>
+
+                <div class="flex-1 space-y-4">
+                  <div class="space-y-1.5">
+                    <label for="phone" class="text-sm leading-none font-medium">
+                      Teléfono
+                      <span class="font-normal text-muted-foreground">(opcional)</span>
+                    </label>
+                    <input
+                      id="phone"
+                      type="tel"
+                      placeholder="612 345 678"
+                      class="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none"
+                    />
+                  </div>
+
+                  <div class="space-y-1.5">
+                    <label for="email" class="text-sm leading-none font-medium">
+                      Correo
+                      <span class="font-normal text-muted-foreground">(opcional)</span>
+                    </label>
+                    <input
+                      id="email"
+                      type="email"
+                      placeholder="paco@taller.com"
+                      class="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none"
+                    />
+                  </div>
+
+                  <div class="flex flex-1 flex-col space-y-1.5">
+                    <label for="address" class="text-sm leading-none font-medium">
+                      Dirección
+                      <span class="font-normal text-muted-foreground">(opcional)</span>
+                    </label>
+                    <textarea
+                      id="address"
+                      placeholder="Calle, número, código postal, ciudad"
+                      class="flex min-h-[5rem] w-full flex-1 resize-none rounded-md border border-input bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none"
+                    ></textarea>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Acciones (ocupa las 2 columnas) -->
+              <div class="mt-2 flex items-center justify-between gap-4 lg:col-span-2">
+                <p class="flex items-center gap-2 text-xs text-muted-foreground">
+                  <i class="ph ph-info"></i>
+                  Se guardan solo en tu equipo. Aparecerán automáticamente en los presupuestos y
+                  planos.
+                </p>
+                <button
+                  type="submit"
+                  class="inline-flex h-10 shrink-0 items-center justify-center gap-2 rounded-md bg-primary px-6 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
+                >
+                  <i class="ph-bold ph-check"></i>
+                  Guardar cambios
+                </button>
+              </div>
+            </form>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <script src="toast.js"></script>
+    <script>
+      const PROFILE_KEY = "openwood_profile";
+
+      // Cargar perfil existente
+      function loadProfile() {
+        const raw = localStorage.getItem(PROFILE_KEY);
+        if (!raw) {
+          // Si no hay perfil, debería haber pasado por bienvenida primero
+          window.location.replace("bienvenida.html");
+          return null;
+        }
+        try {
+          return JSON.parse(raw);
+        } catch (e) {
+          return null;
+        }
+      }
+
+      function fillForm(profile) {
+        if (!profile) return;
+        document.getElementById("userName").value = profile.userName || "";
+        document.getElementById("workshopName").value = profile.workshopName || "";
+        document.getElementById("phone").value = profile.phone || "";
+        document.getElementById("email").value = profile.email || "";
+        document.getElementById("address").value = profile.address || "";
+        if (profile.logo) {
+          showLogoPreview(profile.logo);
+        }
+      }
+
+      function showLogoPreview(dataUrl) {
+        const preview = document.getElementById("logoPreview");
+        preview.innerHTML = `<img src="${dataUrl}" alt="Logo" class="w-full h-full object-contain" />`;
+        document.getElementById("removeLogoBtn").classList.remove("hidden");
+      }
+
+      function handleLogoUpload(input) {
+        const file = input.files && input.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          showLogoPreview(e.target.result);
+        };
+        reader.readAsDataURL(file);
+      }
+
+      function removeLogo() {
+        document.getElementById("logoInput").value = "";
+        const preview = document.getElementById("logoPreview");
+        preview.innerHTML =
+          '<i class="ph-duotone ph-image-square text-3xl text-muted-foreground"></i>';
+        document.getElementById("removeLogoBtn").classList.add("hidden");
+      }
+
+      function saveProfile(e) {
+        e.preventDefault();
+        const profile = loadProfile() || {};
+        profile.userName = document.getElementById("userName").value.trim();
+        profile.workshopName = document.getElementById("workshopName").value.trim();
+        profile.phone = document.getElementById("phone").value.trim();
+        profile.email = document.getElementById("email").value.trim();
+        profile.address = document.getElementById("address").value.trim();
+
+        // Logo: si hay un img en el preview, guardamos su src
+        const img = document.getElementById("logoPreview").querySelector("img");
+        profile.logo = img ? img.src : "";
+
+        try {
+          localStorage.setItem(PROFILE_KEY, JSON.stringify(profile));
+          showToast("Cambios guardados");
+        } catch (err) {
+          showToast("La imagen es demasiado grande. Usa un logo más pequeño.", "error");
+        }
+      }
+
+      // Init
+      fillForm(loadProfile());
+    </script>
+  </body>
+</html>

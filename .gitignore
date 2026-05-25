@@ -1,0 +1,12 @@
+.DS_Store
+node_modules
+dist
+.turbo
+coverage
+.env
+.env.*
+!.env.example
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
+

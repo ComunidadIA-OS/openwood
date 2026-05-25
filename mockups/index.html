@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <title>OpenWood</title>
+    <script>
+      // Si es la primera vez, va a la pantalla de bienvenida.
+      // Si ya hay perfil, salta directo al inicio.
+      const target = localStorage.getItem("openwood_profile") ? "inicio.html" : "bienvenida.html";
+      window.location.replace(target);
+    </script>
+    <style>
+      /* === Transiciones entre páginas === */
+      @view-transition {
+        navigation: auto;
+      }
+      body {
+        animation: pageEnter 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+      }
+      @keyframes pageEnter {
+        from {
+          opacity: 0;
+          transform: translateY(6px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <p>
+      Redirigiendo… Si no te lleva automáticamente,
+      <a href="inicio.html">pulsa aquí</a>.
+    </p>
+  </body>
+</html>

@@ -1,0 +1,886 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>OpenWood · Clientes</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <link
+      rel="stylesheet"
+      href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/regular/style.css"
+    />
+    <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/bold/style.css" />
+    <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/fill/style.css" />
+    <link
+      rel="stylesheet"
+      href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/duotone/style.css"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Figtree:wght@300..900&display=swap"
+    />
+    <style type="text/tailwindcss">
+      @theme {
+        --color-background: oklch(100% 0 0);
+        --color-foreground: oklch(21% 0.006 285.885);
+        --color-card: oklch(100% 0 0);
+        --color-card-foreground: oklch(21% 0.006 285.885);
+        --color-popover: oklch(100% 0 0);
+        --color-popover-foreground: oklch(21% 0.006 285.885);
+        --color-primary: #f34700;
+        --color-primary-foreground: oklch(100% 0 0);
+        --color-secondary: oklch(96% 0 0);
+        --color-secondary-foreground: oklch(21% 0.006 285.885);
+        --color-muted: oklch(96% 0 0);
+        --color-muted-foreground: oklch(50% 0.01 285);
+        --color-accent: oklch(96% 0 0);
+        --color-accent-foreground: oklch(21% 0.006 285.885);
+        --color-destructive: oklch(50% 0.213 27.518);
+        --color-destructive-foreground: oklch(100% 0 0);
+        --color-success: #00776f;
+        --color-success-foreground: oklch(100% 0 0);
+        --color-warning: oklch(82% 0.189 84.429);
+        --color-warning-foreground: oklch(41% 0.112 45.904);
+        --color-border: oklch(92% 0 0);
+        --color-input: oklch(92% 0 0);
+        --color-ring: #f34700;
+        --radius: 0.5rem;
+      }
+    </style>
+    <style>
+      :root,
+      body,
+      html {
+        font-family:
+          "Figtree",
+          system-ui,
+          -apple-system,
+          "Segoe UI",
+          Roboto,
+          "Helvetica Neue",
+          Arial,
+          sans-serif;
+      }
+      dialog::backdrop {
+        background: rgba(0, 0, 0, 0.5);
+        backdrop-filter: blur(2px);
+      }
+      dialog[open] {
+        animation: dialogFade 0.15s ease-out;
+      }
+      @keyframes dialogFade {
+        from {
+          opacity: 0;
+          transform: translateY(8px) scale(0.98);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0) scale(1);
+        }
+      }
+      /* Animación check de éxito */
+      .success-check-circle {
+        stroke-dasharray: 166;
+        stroke-dashoffset: 166;
+        animation: drawCircle 0.5s cubic-bezier(0.65, 0, 0.45, 1) forwards;
+      }
+      .success-check-mark {
+        stroke-dasharray: 48;
+        stroke-dashoffset: 48;
+        animation: drawCheck 0.35s cubic-bezier(0.65, 0, 0.45, 1) 0.45s forwards;
+      }
+      .success-check-bg {
+        transform: scale(0);
+        transform-origin: center;
+        animation: popIn 0.3s cubic-bezier(0.34, 1.56, 0.64, 1) 0.1s forwards;
+      }
+      .success-modal-text {
+        opacity: 0;
+        transform: translateY(8px);
+        animation: fadeUp 0.4s ease-out 0.7s forwards;
+      }
+      @keyframes drawCircle {
+        to {
+          stroke-dashoffset: 0;
+        }
+      }
+      @keyframes drawCheck {
+        to {
+          stroke-dashoffset: 0;
+        }
+      }
+      @keyframes popIn {
+        to {
+          transform: scale(1);
+        }
+      }
+      @keyframes fadeUp {
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+    </style>
+    <style>
+      /* === Transiciones entre páginas === */
+      @view-transition {
+        navigation: auto;
+      }
+      body {
+        animation: pageEnter 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+      }
+      @keyframes pageEnter {
+        from {
+          opacity: 0;
+          transform: translateY(6px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+    </style>
+  </head>
+
+  <body class="min-h-screen bg-background text-foreground antialiased">
+    <div class="flex h-screen">
+      <!-- ============== SIDEBAR ============== -->
+      <aside class="flex w-60 shrink-0 flex-col border-r border-border bg-card">
+        <div class="flex h-16 shrink-0 items-center border-b border-border px-5">
+          <a href="inicio.html" class="inline-flex items-center" aria-label="OpenWood — Inicio">
+            <img src="openwood-logo.svg" alt="OpenWood" class="h-5 w-auto" />
+          </a>
+        </div>
+
+        <nav class="flex-1 p-3">
+          <ul class="space-y-1">
+            <li>
+              <a
+                href="inicio.html"
+                class="flex items-center gap-2.5 rounded-md px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground"
+              >
+                <i class="ph ph-house text-lg"></i>
+                Inicio
+              </a>
+            </li>
+            <li>
+              <a
+                href="proyectos.html"
+                class="flex items-center gap-2.5 rounded-md px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground"
+              >
+                <i class="ph ph-folders text-lg"></i>
+                Proyectos
+              </a>
+            </li>
+            <li>
+              <a
+                href="clientes.html"
+                class="flex items-center gap-2.5 rounded-md bg-accent px-3 py-2 text-sm font-semibold text-accent-foreground"
+              >
+                <i class="ph-bold ph-users text-lg"></i>
+                Clientes
+              </a>
+            </li>
+          </ul>
+        </nav>
+
+        <div class="border-t border-border p-3">
+          <ul class="space-y-1">
+            <li>
+              <a
+                href="perfil.html"
+                class="flex items-center gap-2.5 rounded-md px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground"
+              >
+                <i class="ph ph-storefront text-lg"></i>
+                Mi taller
+              </a>
+            </li>
+            <li>
+              <a
+                href="#"
+                class="flex items-center gap-2.5 rounded-md px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground"
+              >
+                <i class="ph ph-compass text-lg"></i>
+                Tour guiado
+              </a>
+            </li>
+            <li>
+              <a
+                href="#"
+                class="flex items-center gap-2.5 rounded-md px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground"
+              >
+                <i class="ph ph-question text-lg"></i>
+                Ayuda
+              </a>
+            </li>
+          </ul>
+        </div>
+      </aside>
+
+      <!-- ============== MAIN ============== -->
+      <main class="flex flex-1 flex-col overflow-hidden bg-muted/40">
+        <!-- Top bar -->
+        <header
+          class="flex h-16 shrink-0 items-center justify-between border-b border-border bg-background px-8"
+        >
+          <div>
+            <h1 class="text-lg leading-tight font-semibold">Clientes</h1>
+            <p class="text-xs text-muted-foreground">6 clientes · 8 proyectos en total</p>
+          </div>
+          <button
+            onclick="document.getElementById('newClientModal').showModal()"
+            class="inline-flex h-9 items-center justify-center gap-2 rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
+          >
+            <i class="ph-bold ph-plus"></i>
+            Nuevo cliente
+          </button>
+        </header>
+
+        <!-- Contenido scroll -->
+        <section class="flex-1 overflow-auto">
+          <div class="mx-auto max-w-6xl px-8 py-8">
+            <!-- Toolbar: búsqueda -->
+            <div class="mb-5 flex items-center gap-3">
+              <div class="relative max-w-sm flex-1">
+                <i
+                  class="ph ph-magnifying-glass absolute top-1/2 left-3 -translate-y-1/2 text-muted-foreground"
+                ></i>
+                <input
+                  type="text"
+                  placeholder="Buscar por nombre, teléfono o email…"
+                  oninput="filterClients(this.value)"
+                  class="h-10 w-full rounded-md border border-input bg-background pr-3 pl-9 text-sm placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none"
+                />
+              </div>
+            </div>
+
+            <!-- Tabla de clientes -->
+            <div id="clientsTable" class="overflow-hidden rounded-lg border border-border bg-card">
+              <table class="w-full text-sm">
+                <thead class="bg-muted/50">
+                  <tr class="border-b border-border">
+                    <th
+                      class="h-11 px-4 text-left align-middle text-xs font-semibold tracking-wider text-muted-foreground uppercase"
+                    >
+                      Cliente
+                    </th>
+                    <th
+                      class="h-11 px-4 text-left align-middle text-xs font-semibold tracking-wider text-muted-foreground uppercase"
+                    >
+                      Teléfono
+                    </th>
+                    <th
+                      class="h-11 px-4 text-left align-middle text-xs font-semibold tracking-wider text-muted-foreground uppercase"
+                    >
+                      Proyectos
+                    </th>
+                    <th
+                      class="h-11 px-4 text-left align-middle text-xs font-semibold tracking-wider text-muted-foreground uppercase"
+                    >
+                      Último contacto
+                    </th>
+                    <th class="h-11 w-12"></th>
+                  </tr>
+                </thead>
+                <tbody id="clientsBody">
+                  <!-- Pedro García -->
+                  <tr
+                    data-search="pedro garcía pedrogarcia@gmail.com 612345678"
+                    onclick="openEditClient(this)"
+                    class="cursor-pointer border-b border-border transition-colors hover:bg-muted/30"
+                  >
+                    <td class="p-4 align-middle">
+                      <div class="flex items-center gap-3">
+                        <div
+                          class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary/10 text-sm font-semibold text-primary"
+                        >
+                          PG
+                        </div>
+                        <div class="min-w-0">
+                          <p class="truncate font-semibold">Pedro García</p>
+                          <p class="truncate text-xs text-muted-foreground">
+                            pedrogarcia@gmail.com
+                          </p>
+                        </div>
+                      </div>
+                    </td>
+                    <td class="p-4 align-middle text-muted-foreground tabular-nums">612 345 678</td>
+                    <td class="p-4 align-middle">
+                      <div class="flex items-center gap-2">
+                        <span class="font-semibold">2</span>
+                        <span class="text-xs text-muted-foreground">·</span>
+                        <span
+                          class="inline-flex items-center gap-1 rounded-md border border-primary/20 bg-primary/10 px-2 py-0.5 text-xs font-semibold text-primary"
+                        >
+                          <span class="h-1.5 w-1.5 rounded-full bg-primary"></span>
+                          1 activo
+                        </span>
+                      </div>
+                    </td>
+                    <td class="p-4 align-middle text-muted-foreground">Hace 2 días</td>
+                    <td class="p-4 pr-3 text-right align-middle">
+                      <button
+                        onclick="
+                          event.stopPropagation();
+                          openEditClient(this);
+                        "
+                        class="inline-flex h-8 w-8 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+                        title="Editar cliente"
+                        aria-label="Editar cliente"
+                      >
+                        <i class="ph ph-pencil-simple text-base"></i>
+                      </button>
+                    </td>
+                  </tr>
+
+                  <!-- Laura Ruiz -->
+                  <tr
+                    data-search="laura ruiz laura.ruiz@gmail.com 671234567"
+                    onclick="openEditClient(this)"
+                    class="cursor-pointer border-b border-border transition-colors hover:bg-muted/30"
+                  >
+                    <td class="p-4 align-middle">
+                      <div class="flex items-center gap-3">
+                        <div
+                          class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary/10 text-sm font-semibold text-primary"
+                        >
+                          LR
+                        </div>
+                        <div class="min-w-0">
+                          <p class="truncate font-semibold">Laura Ruiz</p>
+                          <p class="truncate text-xs text-muted-foreground">laura.ruiz@gmail.com</p>
+                        </div>
+                      </div>
+                    </td>
+                    <td class="p-4 align-middle text-muted-foreground tabular-nums">671 234 567</td>
+                    <td class="p-4 align-middle">
+                      <div class="flex items-center gap-2">
+                        <span class="font-semibold">1</span>
+                        <span class="text-xs text-muted-foreground">·</span>
+                        <span
+                          class="inline-flex items-center gap-1 rounded-md border border-primary/20 bg-primary/10 px-2 py-0.5 text-xs font-semibold text-primary"
+                        >
+                          <span class="h-1.5 w-1.5 rounded-full bg-primary"></span>
+                          1 activo
+                        </span>
+                      </div>
+                    </td>
+                    <td class="p-4 align-middle text-muted-foreground">Hace 4 días</td>
+                    <td class="p-4 pr-3 text-right align-middle">
+                      <button
+                        onclick="
+                          event.stopPropagation();
+                          openEditClient(this);
+                        "
+                        class="inline-flex h-8 w-8 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+                        title="Editar cliente"
+                        aria-label="Editar cliente"
+                      >
+                        <i class="ph ph-pencil-simple text-base"></i>
+                      </button>
+                    </td>
+                  </tr>
+
+                  <!-- María López -->
+                  <tr
+                    data-search="maría lópez maria.lopez@email.com 638901234"
+                    onclick="openEditClient(this)"
+                    class="cursor-pointer border-b border-border transition-colors hover:bg-muted/30"
+                  >
+                    <td class="p-4 align-middle">
+                      <div class="flex items-center gap-3">
+                        <div
+                          class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary/10 text-sm font-semibold text-primary"
+                        >
+                          ML
+                        </div>
+                        <div class="min-w-0">
+                          <p class="truncate font-semibold">María López</p>
+                          <p class="truncate text-xs text-muted-foreground">
+                            maria.lopez@email.com
+                          </p>
+                        </div>
+                      </div>
+                    </td>
+                    <td class="p-4 align-middle text-muted-foreground tabular-nums">638 901 234</td>
+                    <td class="p-4 align-middle">
+                      <div class="flex items-center gap-2">
+                        <span class="font-semibold">2</span>
+                      </div>
+                    </td>
+                    <td class="p-4 align-middle text-muted-foreground">Hace 1 semana</td>
+                    <td class="p-4 pr-3 text-right align-middle">
+                      <button
+                        onclick="
+                          event.stopPropagation();
+                          openEditClient(this);
+                        "
+                        class="inline-flex h-8 w-8 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+                        title="Editar cliente"
+                        aria-label="Editar cliente"
+                      >
+                        <i class="ph ph-pencil-simple text-base"></i>
+                      </button>
+                    </td>
+                  </tr>
+
+                  <!-- Juan Martínez -->
+                  <tr
+                    data-search="juan martínez juanmartinez@hotmail.com 645678901"
+                    onclick="openEditClient(this)"
+                    class="cursor-pointer border-b border-border transition-colors hover:bg-muted/30"
+                  >
+                    <td class="p-4 align-middle">
+                      <div class="flex items-center gap-3">
+                        <div
+                          class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary/10 text-sm font-semibold text-primary"
+                        >
+                          JM
+                        </div>
+                        <div class="min-w-0">
+                          <p class="truncate font-semibold">Juan Martínez</p>
+                          <p class="truncate text-xs text-muted-foreground">
+                            juanmartinez@hotmail.com
+                          </p>
+                        </div>
+                      </div>
+                    </td>
+                    <td class="p-4 align-middle text-muted-foreground tabular-nums">645 678 901</td>
+                    <td class="p-4 align-middle">
+                      <div class="flex items-center gap-2">
+                        <span class="font-semibold">2</span>
+                      </div>
+                    </td>
+                    <td class="p-4 align-middle text-muted-foreground">Hace 10 días</td>
+                    <td class="p-4 pr-3 text-right align-middle">
+                      <button
+                        onclick="
+                          event.stopPropagation();
+                          openEditClient(this);
+                        "
+                        class="inline-flex h-8 w-8 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+                        title="Editar cliente"
+                        aria-label="Editar cliente"
+                      >
+                        <i class="ph ph-pencil-simple text-base"></i>
+                      </button>
+                    </td>
+                  </tr>
+
+                  <!-- Anna Soler -->
+                  <tr
+                    data-search="anna soler anna.soler@email.com 634890123"
+                    onclick="openEditClient(this)"
+                    class="cursor-pointer border-b border-border transition-colors hover:bg-muted/30"
+                  >
+                    <td class="p-4 align-middle">
+                      <div class="flex items-center gap-3">
+                        <div
+                          class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary/10 text-sm font-semibold text-primary"
+                        >
+                          AS
+                        </div>
+                        <div class="min-w-0">
+                          <p class="truncate font-semibold">Anna Soler</p>
+                          <p class="truncate text-xs text-muted-foreground">anna.soler@email.com</p>
+                        </div>
+                      </div>
+                    </td>
+                    <td class="p-4 align-middle text-muted-foreground tabular-nums">634 890 123</td>
+                    <td class="p-4 align-middle">
+                      <div class="flex items-center gap-2">
+                        <span class="font-semibold">1</span>
+                      </div>
+                    </td>
+                    <td class="p-4 align-middle text-muted-foreground">Hace 2 meses</td>
+                    <td class="p-4 pr-3 text-right align-middle">
+                      <button
+                        onclick="
+                          event.stopPropagation();
+                          openEditClient(this);
+                        "
+                        class="inline-flex h-8 w-8 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+                        title="Editar cliente"
+                        aria-label="Editar cliente"
+                      >
+                        <i class="ph ph-pencil-simple text-base"></i>
+                      </button>
+                    </td>
+                  </tr>
+
+                  <!-- Carlos Vázquez (cliente nuevo, sin proyectos) -->
+                  <tr
+                    data-search="carlos vázquez carlos.vazquez@gmail.com 622345901"
+                    onclick="openEditClient(this)"
+                    class="cursor-pointer transition-colors hover:bg-muted/30"
+                  >
+                    <td class="p-4 align-middle">
+                      <div class="flex items-center gap-3">
+                        <div
+                          class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-muted text-sm font-semibold text-muted-foreground"
+                        >
+                          CV
+                        </div>
+                        <div class="min-w-0">
+                          <div class="flex items-center gap-2">
+                            <p class="truncate font-semibold">Carlos Vázquez</p>
+                            <span
+                              class="inline-flex items-center rounded border border-border bg-muted px-1.5 py-0.5 text-[10px] font-semibold tracking-wider text-muted-foreground uppercase"
+                            >
+                              Nuevo
+                            </span>
+                          </div>
+                          <p class="truncate text-xs text-muted-foreground">
+                            carlos.vazquez@gmail.com
+                          </p>
+                        </div>
+                      </div>
+                    </td>
+                    <td class="p-4 align-middle text-muted-foreground tabular-nums">622 345 901</td>
+                    <td class="p-4 align-middle">
+                      <span class="text-muted-foreground">Sin proyectos</span>
+                    </td>
+                    <td class="p-4 align-middle text-muted-foreground">Añadido hoy</td>
+                    <td class="p-4 pr-3 text-right align-middle">
+                      <button
+                        onclick="
+                          event.stopPropagation();
+                          openEditClient(this);
+                        "
+                        class="inline-flex h-8 w-8 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+                        title="Editar cliente"
+                        aria-label="Editar cliente"
+                      >
+                        <i class="ph ph-pencil-simple text-base"></i>
+                      </button>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <!-- Empty state búsqueda -->
+            <div
+              id="emptyState"
+              class="mt-4 hidden rounded-lg border border-dashed border-input bg-card/50 p-12 text-center"
+            >
+              <i class="ph-duotone ph-magnifying-glass mb-3 text-4xl text-muted-foreground"></i>
+              <p class="text-sm font-medium">No hay clientes que coincidan</p>
+              <p class="mt-1 text-xs text-muted-foreground">
+                Prueba con otro nombre, teléfono o email.
+              </p>
+            </div>
+
+            <!-- Privacidad / IA responsable -->
+            <div
+              class="mt-6 rounded-lg border border-border bg-muted/50 p-4 text-sm text-muted-foreground"
+            >
+              <div class="flex items-start gap-2.5">
+                <i class="ph ph-shield-check mt-0.5 shrink-0 text-base"></i>
+                <p>
+                  Los datos de tus clientes se guardan
+                  <span class="font-medium text-foreground">solo en tu equipo</span>. OpenWood no
+                  los sincroniza con servidores externos.
+                </p>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <!-- ============== MODAL: Nuevo cliente ============== -->
+    <dialog
+      id="newClientModal"
+      class="m-auto w-full max-w-md rounded-lg border border-border bg-card p-0 text-card-foreground shadow-lg backdrop:bg-black/50"
+    >
+      <form
+        method="dialog"
+        onsubmit="
+          event.preventDefault();
+          handleClientCreated();
+        "
+        class="flex flex-col"
+      >
+        <div class="flex items-start justify-between px-6 pt-6 pb-2">
+          <div>
+            <h2 class="text-lg font-semibold">Nuevo cliente</h2>
+            <p class="mt-1 text-sm text-muted-foreground">
+              Solo el nombre es obligatorio. El resto, cuando lo tengas.
+            </p>
+          </div>
+          <button
+            type="button"
+            onclick="document.getElementById('newClientModal').close()"
+            class="-mt-1 -mr-1 inline-flex h-8 w-8 items-center justify-center rounded-md hover:bg-accent"
+            aria-label="Cerrar"
+          >
+            <i class="ph ph-x text-lg"></i>
+          </button>
+        </div>
+
+        <div class="space-y-4 px-6 py-4">
+          <div class="space-y-1.5">
+            <label for="clientName" class="text-sm leading-none font-medium"> Nombre </label>
+            <input
+              id="clientName"
+              type="text"
+              placeholder="Nombre y apellido"
+              required
+              class="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none"
+            />
+          </div>
+          <div class="space-y-1.5">
+            <label for="clientPhone" class="text-sm leading-none font-medium">
+              Teléfono
+              <span class="font-normal text-muted-foreground">(opcional)</span>
+            </label>
+            <input
+              id="clientPhone"
+              type="tel"
+              placeholder="612 345 678"
+              class="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none"
+            />
+          </div>
+          <div class="space-y-1.5">
+            <label for="clientEmail" class="text-sm leading-none font-medium">
+              Email
+              <span class="font-normal text-muted-foreground">(opcional)</span>
+            </label>
+            <input
+              id="clientEmail"
+              type="email"
+              placeholder="cliente@email.com"
+              class="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none"
+            />
+          </div>
+          <div class="space-y-1.5">
+            <label for="clientNotes" class="text-sm leading-none font-medium">
+              Notas
+              <span class="font-normal text-muted-foreground">(opcional)</span>
+            </label>
+            <textarea
+              id="clientNotes"
+              rows="2"
+              placeholder="Ej. Reformó cocina en 2024. Prefiere madera maciza."
+              class="flex w-full resize-none rounded-md border border-input bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none"
+            ></textarea>
+          </div>
+        </div>
+
+        <div
+          class="flex items-center justify-end gap-2 border-t border-border bg-muted/30 px-6 py-4"
+        >
+          <button
+            type="button"
+            onclick="document.getElementById('newClientModal').close()"
+            class="inline-flex h-9 items-center justify-center rounded-md border border-input bg-background px-4 text-sm font-medium transition-colors hover:bg-accent hover:text-accent-foreground"
+          >
+            Cancelar
+          </button>
+          <button
+            type="submit"
+            class="inline-flex h-9 items-center justify-center gap-2 rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
+          >
+            Guardar cliente
+            <i class="ph-bold ph-check"></i>
+          </button>
+        </div>
+      </form>
+    </dialog>
+
+    <!-- ============== MODAL: Editar cliente ============== -->
+    <dialog
+      id="editClientModal"
+      class="m-auto w-full max-w-md rounded-lg border border-border bg-card p-0 text-card-foreground shadow-lg backdrop:bg-black/50"
+    >
+      <form
+        method="dialog"
+        onsubmit="
+          event.preventDefault();
+          handleClientEdited();
+        "
+        class="flex flex-col"
+      >
+        <div class="flex items-start justify-between px-6 pt-6 pb-2">
+          <div>
+            <h2 class="text-lg font-semibold">Editar cliente</h2>
+            <p class="mt-1 text-sm text-muted-foreground">Cambia nombre, correo o teléfono.</p>
+          </div>
+          <button
+            type="button"
+            onclick="document.getElementById('editClientModal').close()"
+            class="-mt-1 -mr-1 inline-flex h-8 w-8 items-center justify-center rounded-md hover:bg-accent"
+            aria-label="Cerrar"
+          >
+            <i class="ph ph-x text-lg"></i>
+          </button>
+        </div>
+
+        <div class="space-y-4 px-6 py-4">
+          <div class="space-y-1.5">
+            <label for="editClientName" class="text-sm leading-none font-medium"> Nombre </label>
+            <input
+              id="editClientName"
+              type="text"
+              required
+              class="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none"
+            />
+          </div>
+          <div class="space-y-1.5">
+            <label for="editClientEmail" class="text-sm leading-none font-medium"> Correo </label>
+            <input
+              id="editClientEmail"
+              type="email"
+              class="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none"
+            />
+          </div>
+          <div class="space-y-1.5">
+            <label for="editClientPhone" class="text-sm leading-none font-medium"> Teléfono </label>
+            <input
+              id="editClientPhone"
+              type="tel"
+              class="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none"
+            />
+          </div>
+        </div>
+
+        <div
+          class="flex items-center justify-end gap-2 border-t border-border bg-muted/30 px-6 py-4"
+        >
+          <button
+            type="button"
+            onclick="document.getElementById('editClientModal').close()"
+            class="inline-flex h-9 items-center justify-center rounded-md border border-input bg-background px-4 text-sm font-medium transition-colors hover:bg-accent hover:text-accent-foreground"
+          >
+            Cancelar
+          </button>
+          <button
+            type="submit"
+            class="inline-flex h-9 items-center justify-center gap-2 rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
+          >
+            <i class="ph-bold ph-check"></i>
+            Guardar cambios
+          </button>
+        </div>
+      </form>
+    </dialog>
+
+    <!-- ============== MODAL: Cliente creado (éxito) ============== -->
+    <dialog
+      id="successModal"
+      class="m-auto w-full max-w-sm rounded-lg border border-border bg-card p-0 text-card-foreground shadow-lg backdrop:bg-black/50"
+    >
+      <div class="flex flex-col items-center px-8 py-10 text-center">
+        <div class="relative mb-6 h-24 w-24">
+          <div class="success-check-bg absolute inset-0 rounded-full bg-success/10"></div>
+          <svg class="absolute inset-0 h-full w-full" viewBox="0 0 80 80" fill="none">
+            <circle
+              class="success-check-circle"
+              cx="40"
+              cy="40"
+              r="36"
+              stroke="#00776f"
+              stroke-width="4"
+              stroke-linecap="round"
+              transform="rotate(-90 40 40)"
+            />
+            <path
+              class="success-check-mark"
+              d="M25 41 L36 52 L56 30"
+              stroke="#00776f"
+              stroke-width="5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+        </div>
+        <div class="success-modal-text">
+          <h2 class="mb-1 text-xl font-semibold">Cliente guardado</h2>
+          <p class="text-sm text-muted-foreground">Ya puedes asignarle proyectos.</p>
+        </div>
+      </div>
+    </dialog>
+
+    <script src="toast.js"></script>
+    <script>
+      // ============================================================
+      // Editar cliente
+      // ============================================================
+      let editingClientRow = null;
+
+      function openEditClient(target) {
+        // target puede ser la fila (tr) o el botón. Buscamos siempre el tr
+        const row = target.tagName === "TR" ? target : target.closest("tr");
+        editingClientRow = row;
+        const nameEl = row.querySelector(".font-semibold");
+        const emailEl = row.querySelector("p.text-xs.text-muted-foreground");
+        const phoneEl = row.querySelector("td:nth-child(2)");
+
+        document.getElementById("editClientName").value = nameEl ? nameEl.textContent.trim() : "";
+        document.getElementById("editClientEmail").value = emailEl
+          ? emailEl.textContent.trim()
+          : "";
+        document.getElementById("editClientPhone").value = phoneEl
+          ? phoneEl.textContent.trim()
+          : "";
+        document.getElementById("editClientModal").showModal();
+      }
+
+      function handleClientEdited() {
+        if (!editingClientRow) return;
+        const name = document.getElementById("editClientName").value.trim();
+        const email = document.getElementById("editClientEmail").value.trim();
+        const phone = document.getElementById("editClientPhone").value.trim();
+
+        if (!name) {
+          showToast("El nombre no puede estar vacío", "error");
+          return;
+        }
+
+        // Actualizar la fila
+        const nameEl = editingClientRow.querySelector(".font-semibold");
+        const emailEl = editingClientRow.querySelector("p.text-xs.text-muted-foreground");
+        const phoneEl = editingClientRow.querySelector("td:nth-child(2)");
+
+        if (nameEl) nameEl.textContent = name;
+        if (emailEl) emailEl.textContent = email;
+        if (phoneEl) phoneEl.textContent = phone;
+
+        document.getElementById("editClientModal").close();
+        showToast("Cliente actualizado");
+        editingClientRow = null;
+      }
+
+      function handleClientCreated() {
+        document.getElementById("newClientModal").close();
+        const success = document.getElementById("successModal");
+        success.showModal();
+        setTimeout(() => {
+          success.close();
+        }, 1600);
+      }
+
+      let currentSearch = "";
+      function filterClients(value) {
+        currentSearch = value.toLowerCase().trim();
+        const rows = document.querySelectorAll("#clientsBody tr");
+        let visible = 0;
+        rows.forEach((row) => {
+          const search = (row.getAttribute("data-search") || "").toLowerCase();
+          const matches = !currentSearch || search.includes(currentSearch);
+          if (matches) {
+            row.classList.remove("hidden");
+            visible++;
+          } else {
+            row.classList.add("hidden");
+          }
+        });
+        document.getElementById("emptyState").classList.toggle("hidden", visible > 0);
+        document.getElementById("clientsTable").classList.toggle("hidden", visible === 0);
+      }
+    </script>
+  </body>
+</html>

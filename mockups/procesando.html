@@ -1,0 +1,489 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>OpenWood · Analizando imagen</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <link
+      rel="stylesheet"
+      href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/regular/style.css"
+    />
+    <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/bold/style.css" />
+    <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/fill/style.css" />
+    <link
+      rel="stylesheet"
+      href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/duotone/style.css"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Figtree:wght@300..900&display=swap"
+    />
+    <style type="text/tailwindcss">
+      @theme {
+        --color-background: oklch(100% 0 0);
+        --color-foreground: oklch(21% 0.006 285.885);
+        --color-card: oklch(100% 0 0);
+        --color-card-foreground: oklch(21% 0.006 285.885);
+        --color-primary: #f34700;
+        --color-primary-foreground: oklch(100% 0 0);
+        --color-secondary: oklch(96% 0 0);
+        --color-muted: oklch(96% 0 0);
+        --color-muted-foreground: oklch(50% 0.01 285);
+        --color-accent: oklch(96% 0 0);
+        --color-success: #00776f;
+        --color-success-foreground: oklch(100% 0 0);
+        --color-warning: oklch(82% 0.189 84.429);
+        --color-border: oklch(92% 0 0);
+        --color-input: oklch(92% 0 0);
+        --color-ring: #f34700;
+        --radius: 0.5rem;
+      }
+    </style>
+    <style>
+      :root,
+      body,
+      html {
+        font-family:
+          "Figtree",
+          system-ui,
+          -apple-system,
+          "Segoe UI",
+          Roboto,
+          "Helvetica Neue",
+          Arial,
+          sans-serif;
+      }
+
+      /* === Scanner line que recorre la imagen arriba ↔ abajo === */
+      .scanner-line {
+        position: absolute;
+        left: 0;
+        right: 0;
+        height: 3px;
+        background: linear-gradient(90deg, transparent 0%, #f34700 50%, transparent 100%);
+        box-shadow: 0 0 20px 6px rgba(243, 71, 0, 0.45);
+        animation: scan 3.5s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+      }
+      .scanner-glow {
+        position: absolute;
+        left: 0;
+        right: 0;
+        height: 80px;
+        background: linear-gradient(
+          180deg,
+          rgba(243, 71, 0, 0) 0%,
+          rgba(243, 71, 0, 0.18) 50%,
+          rgba(243, 71, 0, 0) 100%
+        );
+        animation: scanGlow 3.5s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+        pointer-events: none;
+      }
+      @keyframes scan {
+        0%,
+        100% {
+          top: 0%;
+          opacity: 0;
+        }
+        10% {
+          opacity: 1;
+        }
+        90% {
+          opacity: 1;
+        }
+        50% {
+          top: calc(100% - 3px);
+        }
+      }
+      @keyframes scanGlow {
+        0%,
+        100% {
+          top: -80px;
+          opacity: 0;
+        }
+        10% {
+          opacity: 1;
+        }
+        90% {
+          opacity: 1;
+        }
+        50% {
+          top: 100%;
+        }
+      }
+
+      /* === Dots de "pensando" === */
+      .dot {
+        animation: dotPulse 1.4s ease-in-out infinite;
+      }
+      .dot:nth-child(2) {
+        animation-delay: 0.2s;
+      }
+      .dot:nth-child(3) {
+        animation-delay: 0.4s;
+      }
+      @keyframes dotPulse {
+        0%,
+        80%,
+        100% {
+          opacity: 0.3;
+          transform: scale(0.85);
+        }
+        40% {
+          opacity: 1;
+          transform: scale(1);
+        }
+      }
+    </style>
+    <style>
+      /* === Transiciones entre páginas === */
+      @view-transition {
+        navigation: auto;
+      }
+      body {
+        animation: pageEnter 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+      }
+      @keyframes pageEnter {
+        from {
+          opacity: 0;
+          transform: translateY(6px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+    </style>
+  </head>
+
+  <body class="min-h-screen bg-background text-foreground antialiased">
+    <div class="flex h-screen">
+      <!-- ============== SIDEBAR ============== -->
+      <aside class="flex w-60 shrink-0 flex-col border-r border-border bg-card">
+        <div class="flex h-16 shrink-0 items-center border-b border-border px-5">
+          <a href="inicio.html" class="inline-flex items-center" aria-label="OpenWood — Inicio">
+            <img src="openwood-logo.svg" alt="OpenWood" class="h-5 w-auto" />
+          </a>
+        </div>
+
+        <nav class="flex-1 p-3">
+          <ul class="space-y-1">
+            <li>
+              <a
+                href="inicio.html"
+                class="flex items-center gap-2.5 rounded-md px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground"
+              >
+                <i class="ph ph-house text-lg"></i>
+                Inicio
+              </a>
+            </li>
+            <li>
+              <a
+                href="proyectos.html"
+                class="flex items-center gap-2.5 rounded-md bg-accent px-3 py-2 text-sm font-semibold text-accent-foreground"
+              >
+                <i class="ph-bold ph-folders text-lg"></i>
+                Proyectos
+              </a>
+            </li>
+            <li>
+              <a
+                href="clientes.html"
+                class="flex items-center gap-2.5 rounded-md px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground"
+              >
+                <i class="ph ph-users text-lg"></i>
+                Clientes
+              </a>
+            </li>
+          </ul>
+        </nav>
+
+        <div class="border-t border-border p-3">
+          <ul class="space-y-1">
+            <li>
+              <a
+                href="perfil.html"
+                class="flex items-center gap-2.5 rounded-md px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground"
+              >
+                <i class="ph ph-storefront text-lg"></i>
+                Mi taller
+              </a>
+            </li>
+            <li>
+              <a
+                href="#"
+                class="flex items-center gap-2.5 rounded-md px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground"
+              >
+                <i class="ph ph-compass text-lg"></i>
+                Tour guiado
+              </a>
+            </li>
+            <li>
+              <a
+                href="#"
+                class="flex items-center gap-2.5 rounded-md px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground"
+              >
+                <i class="ph ph-question text-lg"></i>
+                Ayuda
+              </a>
+            </li>
+          </ul>
+        </div>
+      </aside>
+
+      <!-- ============== MAIN ============== -->
+      <main class="flex flex-1 flex-col overflow-hidden bg-muted/40">
+        <!-- Top bar -->
+        <header
+          class="flex h-16 shrink-0 items-center justify-between border-b border-border bg-background px-8"
+        >
+          <div class="flex items-center gap-2 text-sm text-muted-foreground">
+            <a href="proyectos.html" class="hover:text-foreground">Proyectos</a>
+            <i class="ph ph-caret-right text-xs"></i>
+            <span class="font-medium text-foreground">Estantería de salón</span>
+          </div>
+          <button
+            onclick="cancelAnalysis()"
+            class="inline-flex h-9 items-center justify-center gap-2 rounded-md border border-input bg-background px-3 text-sm font-medium transition-colors hover:bg-accent hover:text-accent-foreground"
+          >
+            <i class="ph ph-sign-out"></i>
+            Salir
+          </button>
+        </header>
+
+        <!-- Contenido scroll -->
+        <section class="flex-1 overflow-auto">
+          <div class="mx-auto max-w-6xl px-8 py-8">
+            <!-- Step indicator: 1. Foto (procesando) · 2. Piezas · 3. Presupuesto -->
+            <div class="mb-8">
+              <nav class="flex items-center gap-2 text-xs font-medium">
+                <span class="inline-flex items-center gap-1.5 text-foreground">
+                  <span
+                    class="inline-flex h-5 w-5 items-center justify-center rounded-full bg-primary text-primary-foreground"
+                  >
+                    <i class="ph-duotone ph-spinner-gap animate-spin text-xs"></i>
+                  </span>
+                  Foto
+                </span>
+                <i class="ph ph-caret-right text-muted-foreground"></i>
+                <span class="inline-flex items-center gap-1.5 text-muted-foreground">
+                  <span
+                    class="inline-flex h-5 w-5 items-center justify-center rounded-full border border-input bg-background text-[11px] font-bold"
+                  >
+                    2
+                  </span>
+                  Piezas
+                </span>
+                <i class="ph ph-caret-right text-muted-foreground"></i>
+                <span class="inline-flex items-center gap-1.5 text-muted-foreground">
+                  <span
+                    class="inline-flex h-5 w-5 items-center justify-center rounded-full border border-input bg-background text-[11px] font-bold"
+                  >
+                    3
+                  </span>
+                  Presupuesto
+                </span>
+              </nav>
+            </div>
+
+            <!-- Contenido en 2 columnas -->
+            <div class="grid grid-cols-1 items-center gap-10 lg:grid-cols-2 lg:gap-16">
+              <!-- ===== Columna izquierda: heading + checklist ===== -->
+              <div class="order-2 lg:order-1">
+                <h1
+                  class="mb-3 flex items-center gap-2 text-2xl font-bold tracking-tight lg:text-3xl"
+                >
+                  Procesando con IA
+                  <span class="ml-1 inline-flex gap-0.5">
+                    <span class="dot h-1.5 w-1.5 rounded-full bg-primary"></span>
+                    <span class="dot h-1.5 w-1.5 rounded-full bg-primary"></span>
+                    <span class="dot h-1.5 w-1.5 rounded-full bg-primary"></span>
+                  </span>
+                </h1>
+                <p class="mb-8 text-sm text-muted-foreground">
+                  Esto puede tardar un momento. No cierres esta ventana.
+                </p>
+
+                <!-- Checklist de pasos -->
+                <ul id="stepsChecklist" class="mb-8 space-y-3 text-base">
+                  <li
+                    data-step="0"
+                    class="flex items-center gap-3 text-muted-foreground transition-colors duration-200"
+                  >
+                    <span
+                      class="step-icon inline-flex h-6 w-6 shrink-0 items-center justify-center"
+                    >
+                      <i class="ph ph-circle text-lg"></i>
+                    </span>
+                    <span>Analizando la imagen</span>
+                  </li>
+                  <li
+                    data-step="1"
+                    class="flex items-center gap-3 text-muted-foreground transition-colors duration-200"
+                  >
+                    <span
+                      class="step-icon inline-flex h-6 w-6 shrink-0 items-center justify-center"
+                    >
+                      <i class="ph ph-circle text-lg"></i>
+                    </span>
+                    <span>Identificando las piezas</span>
+                  </li>
+                  <li
+                    data-step="2"
+                    class="flex items-center gap-3 text-muted-foreground transition-colors duration-200"
+                  >
+                    <span
+                      class="step-icon inline-flex h-6 w-6 shrink-0 items-center justify-center"
+                    >
+                      <i class="ph ph-circle text-lg"></i>
+                    </span>
+                    <span>Calculando las dimensiones</span>
+                  </li>
+                  <li
+                    data-step="3"
+                    class="flex items-center gap-3 text-muted-foreground transition-colors duration-200"
+                  >
+                    <span
+                      class="step-icon inline-flex h-6 w-6 shrink-0 items-center justify-center"
+                    >
+                      <i class="ph ph-circle text-lg"></i>
+                    </span>
+                    <span>Reconociendo los materiales</span>
+                  </li>
+                  <li
+                    data-step="4"
+                    class="flex items-center gap-3 text-muted-foreground transition-colors duration-200"
+                  >
+                    <span
+                      class="step-icon inline-flex h-6 w-6 shrink-0 items-center justify-center"
+                    >
+                      <i class="ph ph-circle text-lg"></i>
+                    </span>
+                    <span>Generando el presupuesto</span>
+                  </li>
+                </ul>
+
+                <button
+                  onclick="cancelAnalysis()"
+                  class="inline-flex items-center gap-1.5 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
+                >
+                  <i class="ph ph-x"></i>
+                  Cancelar análisis
+                </button>
+              </div>
+
+              <!-- ===== Columna derecha: imagen subida + scanner ===== -->
+              <div class="order-1 lg:order-2">
+                <div
+                  class="relative mx-auto aspect-square w-full max-w-sm overflow-hidden rounded-xl border border-border bg-muted shadow-lg"
+                >
+                  <img
+                    id="scanImage"
+                    src=""
+                    alt="Imagen del mueble"
+                    class="absolute inset-0 h-full w-full object-cover"
+                  />
+
+                  <div class="scanner-glow"></div>
+                  <div class="scanner-line"></div>
+
+                  <div
+                    class="absolute top-3 left-3 h-6 w-6 rounded-tl-md border-t-2 border-l-2 border-primary"
+                  ></div>
+                  <div
+                    class="absolute top-3 right-3 h-6 w-6 rounded-tr-md border-t-2 border-r-2 border-primary"
+                  ></div>
+                  <div
+                    class="absolute bottom-3 left-3 h-6 w-6 rounded-bl-md border-b-2 border-l-2 border-primary"
+                  ></div>
+                  <div
+                    class="absolute right-3 bottom-3 h-6 w-6 rounded-br-md border-r-2 border-b-2 border-primary"
+                  ></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Nota IA responsable -->
+            <p class="mt-10 text-center text-xs text-muted-foreground">
+              <i class="ph ph-info align-[-2px]"></i>
+              Procesando con Gemini (Google). La imagen sale de tu equipo durante el procesamiento.
+            </p>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <script src="toast.js"></script>
+    <script>
+      // ============================================================
+      // Cargar la imagen subida (sessionStorage)
+      // ============================================================
+      const stored = sessionStorage.getItem("pendingPhoto");
+      const img = document.getElementById("scanImage");
+      img.src = stored || "https://picsum.photos/seed/mueble-cliente/600/600";
+
+      let cancelled = false;
+
+      // ============================================================
+      // Checklist de pasos
+      // ============================================================
+      const stepItems = document.querySelectorAll("#stepsChecklist li");
+      const TOTAL_STEPS = stepItems.length;
+      const TOTAL_DURATION = 12000; // 12s aprox para los 5 pasos
+      const STEP_DURATION = TOTAL_DURATION / TOTAL_STEPS;
+
+      function markStepActive(index) {
+        const item = stepItems[index];
+        if (!item) return;
+        const icon = item.querySelector(".step-icon");
+        icon.innerHTML =
+          '<i class="ph-duotone ph-spinner-gap text-lg text-primary animate-spin"></i>';
+        item.classList.remove("text-muted-foreground");
+        item.classList.add("text-foreground", "font-medium");
+      }
+
+      function markStepDone(index) {
+        const item = stepItems[index];
+        if (!item) return;
+        const icon = item.querySelector(".step-icon");
+        icon.innerHTML = '<i class="ph-fill ph-check-circle text-lg text-success"></i>';
+        item.classList.remove("font-medium");
+      }
+
+      // Inicia el primer paso
+      let currentStep = 0;
+      markStepActive(0);
+
+      function advanceStep() {
+        if (cancelled) return;
+        markStepDone(currentStep);
+        currentStep++;
+        if (currentStep < TOTAL_STEPS) {
+          markStepActive(currentStep);
+          setTimeout(advanceStep, STEP_DURATION);
+        } else {
+          // Todo hecho, navegar a lista de piezas
+          setTimeout(() => {
+            if (!cancelled) {
+              sessionStorage.removeItem("pendingPhoto");
+              window.location.href = "lista-piezas.html";
+            }
+          }, 700);
+        }
+      }
+      setTimeout(advanceStep, STEP_DURATION);
+
+      // ============================================================
+      // Cancelar
+      // ============================================================
+      function cancelAnalysis() {
+        cancelled = true;
+        sessionStorage.removeItem("pendingPhoto");
+        queueToast("Análisis cancelado", "info");
+        window.location.href = "subir-foto.html";
+      }
+    </script>
+  </body>
+</html>

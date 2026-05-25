@@ -1,0 +1,3 @@
+-- Datos iniciales. Vacio: la BBDD se entrega sin filas.
+-- Si en el futuro hay datos seed, anyadirlos aqui. db.js lo ejecuta solo si
+-- la tabla clientes esta vacia al arrancar.

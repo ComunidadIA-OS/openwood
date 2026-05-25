@@ -1,0 +1,483 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>OpenWood · Subir foto</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <link
+      rel="stylesheet"
+      href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/regular/style.css"
+    />
+    <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/bold/style.css" />
+    <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/fill/style.css" />
+    <link
+      rel="stylesheet"
+      href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/duotone/style.css"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Figtree:wght@300..900&display=swap"
+    />
+    <style type="text/tailwindcss">
+      @theme {
+        /* Tokens estilo shadcn — colores de marca OpenWood */
+        --color-background: oklch(100% 0 0);
+        --color-foreground: oklch(21% 0.006 285.885);
+
+        --color-card: oklch(100% 0 0);
+        --color-card-foreground: oklch(21% 0.006 285.885);
+
+        --color-popover: oklch(100% 0 0);
+        --color-popover-foreground: oklch(21% 0.006 285.885);
+
+        --color-primary: #f34700;
+        --color-primary-foreground: oklch(100% 0 0);
+
+        --color-secondary: oklch(96% 0 0);
+        --color-secondary-foreground: oklch(21% 0.006 285.885);
+
+        --color-muted: oklch(96% 0 0);
+        --color-muted-foreground: oklch(50% 0.01 285);
+
+        --color-accent: oklch(96% 0 0);
+        --color-accent-foreground: oklch(21% 0.006 285.885);
+
+        --color-destructive: oklch(50% 0.213 27.518);
+        --color-destructive-foreground: oklch(100% 0 0);
+
+        --color-success: #00776f;
+        --color-success-foreground: oklch(100% 0 0);
+
+        --color-warning: oklch(82% 0.189 84.429);
+        --color-warning-foreground: oklch(41% 0.112 45.904);
+
+        --color-border: oklch(92% 0 0);
+        --color-input: oklch(92% 0 0);
+        --color-ring: #f34700;
+
+        --radius: 0.5rem;
+      }
+    </style>
+    <style>
+      :root,
+      body,
+      html {
+        font-family:
+          "Figtree",
+          system-ui,
+          -apple-system,
+          "Segoe UI",
+          Roboto,
+          "Helvetica Neue",
+          Arial,
+          sans-serif;
+      }
+    </style>
+    <style>
+      /* === Transiciones entre páginas === */
+      @view-transition {
+        navigation: auto;
+      }
+      body {
+        animation: pageEnter 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+      }
+      @keyframes pageEnter {
+        from {
+          opacity: 0;
+          transform: translateY(6px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+    </style>
+  </head>
+
+  <body class="min-h-screen bg-background text-foreground antialiased">
+    <div class="flex h-screen">
+      <!-- ============== SIDEBAR ============== -->
+      <aside class="flex w-60 shrink-0 flex-col border-r border-border bg-card">
+        <!-- Logo arriba -->
+        <div class="flex h-16 shrink-0 items-center border-b border-border px-5">
+          <a href="inicio.html" class="inline-flex items-center" aria-label="OpenWood — Inicio">
+            <img src="openwood-logo.svg" alt="OpenWood" class="h-5 w-auto" />
+          </a>
+        </div>
+
+        <!-- Nav principal -->
+        <nav class="flex-1 p-3">
+          <ul class="space-y-1">
+            <li>
+              <a
+                href="inicio.html"
+                class="flex items-center gap-2.5 rounded-md px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground"
+              >
+                <i class="ph ph-house text-lg"></i>
+                Inicio
+              </a>
+            </li>
+            <li>
+              <a
+                href="proyectos.html"
+                class="flex items-center gap-2.5 rounded-md bg-accent px-3 py-2 text-sm font-semibold text-accent-foreground"
+              >
+                <i class="ph-bold ph-folders text-lg"></i>
+                Proyectos
+              </a>
+            </li>
+            <li>
+              <a
+                href="clientes.html"
+                class="flex items-center gap-2.5 rounded-md px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground"
+              >
+                <i class="ph ph-users text-lg"></i>
+                Clientes
+              </a>
+            </li>
+          </ul>
+        </nav>
+
+        <!-- Nav inferior -->
+        <div class="border-t border-border p-3">
+          <ul class="space-y-1">
+            <li>
+              <a
+                href="perfil.html"
+                class="flex items-center gap-2.5 rounded-md px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground"
+              >
+                <i class="ph ph-storefront text-lg"></i>
+                Mi taller
+              </a>
+            </li>
+            <li>
+              <a
+                href="#"
+                class="flex items-center gap-2.5 rounded-md px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground"
+              >
+                <i class="ph ph-compass text-lg"></i>
+                Tour guiado
+              </a>
+            </li>
+            <li>
+              <a
+                href="#"
+                class="flex items-center gap-2.5 rounded-md px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground"
+              >
+                <i class="ph ph-question text-lg"></i>
+                Ayuda
+              </a>
+            </li>
+          </ul>
+        </div>
+      </aside>
+
+      <!-- ============== MAIN ============== -->
+      <main class="flex flex-1 flex-col overflow-hidden bg-muted/40">
+        <!-- Top bar -->
+        <header
+          class="flex h-16 shrink-0 items-center justify-between border-b border-border bg-background px-8"
+        >
+          <div class="flex items-center gap-2 text-sm text-muted-foreground">
+            <a href="proyectos.html" class="hover:text-foreground">Proyectos</a>
+            <i class="ph ph-caret-right text-xs"></i>
+            <span class="font-medium text-foreground">Estantería de salón</span>
+          </div>
+          <button
+            onclick="
+              if (confirm('¿Salir del proyecto sin guardar?')) {
+                queueToast('Proyecto descartado', 'info');
+                window.location.href = 'proyectos.html';
+              }
+            "
+            class="inline-flex h-9 items-center justify-center gap-2 rounded-md border border-input bg-background px-3 text-sm font-medium transition-colors hover:bg-accent hover:text-accent-foreground"
+          >
+            <i class="ph ph-sign-out"></i>
+            Salir
+          </button>
+        </header>
+
+        <!-- Contenido scroll -->
+        <section class="flex-1 overflow-auto">
+          <div class="mx-auto max-w-6xl px-8 py-8">
+            <!-- Step indicator -->
+            <div class="mb-8">
+              <nav class="flex items-center gap-2 text-xs font-medium">
+                <span class="inline-flex items-center gap-1.5 text-foreground">
+                  <span
+                    class="inline-flex h-5 w-5 items-center justify-center rounded-full bg-primary text-[11px] font-bold text-primary-foreground"
+                  >
+                    1
+                  </span>
+                  Foto
+                </span>
+                <i class="ph ph-caret-right text-muted-foreground"></i>
+                <span class="inline-flex items-center gap-1.5 text-muted-foreground">
+                  <span
+                    class="inline-flex h-5 w-5 items-center justify-center rounded-full border border-input bg-background text-[11px] font-bold"
+                  >
+                    2
+                  </span>
+                  Piezas
+                </span>
+                <i class="ph ph-caret-right text-muted-foreground"></i>
+                <span class="inline-flex items-center gap-1.5 text-muted-foreground">
+                  <span
+                    class="inline-flex h-5 w-5 items-center justify-center rounded-full border border-input bg-background text-[11px] font-bold"
+                  >
+                    3
+                  </span>
+                  Presupuesto
+                </span>
+              </nav>
+            </div>
+
+            <!-- Heading -->
+            <div class="mb-8">
+              <h1 class="mb-2 text-3xl font-bold tracking-tight">Sube la foto del mueble</h1>
+              <p class="text-base leading-relaxed text-muted-foreground">
+                Una imagen clara del mueble que ha enviado tu cliente. La IA la analizará para
+                detectar las piezas, materiales y medidas aproximadas.
+              </p>
+            </div>
+
+            <!-- Input file oculto (acepta imagen real desde el equipo) -->
+            <input
+              type="file"
+              id="photoInput"
+              accept="image/jpeg,image/png,image/webp"
+              class="hidden"
+              onchange="handlePhotoUpload(this)"
+            />
+
+            <!-- Upload zone -->
+            <div
+              id="uploadZone"
+              onclick="document.getElementById('photoInput').click()"
+              ondragover="
+                event.preventDefault();
+                this.classList.add('border-primary', 'bg-primary/5');
+              "
+              ondragleave="this.classList.remove('border-primary', 'bg-primary/5')"
+              ondrop="handlePhotoDrop(event)"
+              class="mb-6 cursor-pointer rounded-lg border-2 border-dashed border-input bg-card transition-colors hover:bg-accent/40"
+            >
+              <div class="flex flex-col items-center justify-center px-6 py-16">
+                <div
+                  class="mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-primary/10"
+                >
+                  <i class="ph-duotone ph-image-square text-3xl text-primary"></i>
+                </div>
+                <p class="mb-1 text-base font-semibold">
+                  Arrastra una foto aquí o
+                  <span class="text-primary underline-offset-4 hover:underline"
+                    >elige un archivo</span
+                  >
+                </p>
+                <p class="text-sm text-muted-foreground">JPG, PNG o WebP · máximo 10 MB</p>
+              </div>
+            </div>
+
+            <!-- Upload zone (estado: foto subida) — oculto por defecto -->
+            <div
+              id="uploadDone"
+              class="mb-6 hidden items-center gap-4 rounded-lg border border-border bg-card p-4"
+            >
+              <div
+                class="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-md bg-muted"
+              >
+                <img
+                  id="photoPreview"
+                  alt="Vista previa"
+                  class="hidden h-full w-full object-cover"
+                />
+                <i
+                  id="photoPreviewFallback"
+                  class="ph-duotone ph-image-square text-3xl text-muted-foreground"
+                ></i>
+              </div>
+              <div class="min-w-0 flex-1">
+                <p id="photoName" class="truncate text-sm font-semibold">mueble-cliente.jpg</p>
+                <p class="mt-0.5 text-xs text-muted-foreground">
+                  <span id="photoSize">1.2 MB</span> ·
+                  <span class="font-medium text-success">
+                    <i class="ph-fill ph-check-circle align-[-2px]"></i>
+                    Subida correctamente
+                  </span>
+                </p>
+              </div>
+              <button
+                onclick="resetUpload()"
+                class="inline-flex h-8 items-center justify-center gap-1.5 rounded-md border border-input bg-background px-3 text-xs font-medium transition-colors hover:bg-accent"
+              >
+                <i class="ph ph-arrow-clockwise"></i>
+                Cambiar
+              </button>
+            </div>
+
+            <!-- Tips card -->
+            <div class="mb-6 rounded-lg border border-border bg-card p-5">
+              <div class="flex items-start gap-3">
+                <i class="ph ph-lightbulb mt-0.5 shrink-0 text-xl text-foreground"></i>
+                <div class="flex-1">
+                  <h3 class="mb-2 text-sm font-semibold">
+                    El análisis es más preciso cuando la foto:
+                  </h3>
+                  <ul class="space-y-1.5 text-sm text-muted-foreground">
+                    <li class="flex items-start gap-2">
+                      <i class="ph ph-check mt-0.5 shrink-0 text-success"></i>
+                      Muestra un único mueble, sin otros alrededor que puedan confundir la detección
+                    </li>
+                    <li class="flex items-start gap-2">
+                      <i class="ph ph-check mt-0.5 shrink-0 text-success"></i>
+                      Recoge el mueble completo, sin recortes ni objetos delante
+                    </li>
+                    <li class="flex items-start gap-2">
+                      <i class="ph ph-check mt-0.5 shrink-0 text-success"></i>
+                      Tiene iluminación uniforme, sin sombras fuertes
+                    </li>
+                    <li class="flex items-start gap-2">
+                      <i class="ph ph-check mt-0.5 shrink-0 text-success"></i>
+                      Incluye algún objeto cotidiano de tamaño conocido (un libro, una taza, una
+                      fruta) que sirva como referencia de escala
+                    </li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+
+            <!-- Privacy / IA responsable -->
+            <div
+              class="rounded-lg border border-border bg-muted/50 p-4 text-sm text-muted-foreground"
+            >
+              <div class="flex items-start gap-2.5">
+                <i class="ph ph-info mt-0.5 shrink-0 text-base"></i>
+                <p>
+                  Para detectar las piezas, OpenWood
+                  <span class="font-medium text-foreground">envía la foto a Gemini (Google)</span>.
+                  La imagen sale de tu equipo durante el análisis. Los datos de tus clientes sí se
+                  guardan solo en tu equipo.
+                </p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Bottom action bar -->
+        <footer
+          class="flex shrink-0 items-center justify-between border-t border-border bg-background px-8 py-4"
+        >
+          <button
+            class="inline-flex h-10 items-center justify-center gap-2 rounded-md border border-input bg-background px-4 text-sm font-medium transition-colors hover:bg-accent hover:text-accent-foreground"
+          >
+            <i class="ph-bold ph-arrow-left"></i>
+            Volver
+          </button>
+          <button
+            id="continueBtn"
+            disabled
+            onclick="goToProcessing()"
+            class="inline-flex h-10 items-center justify-center gap-2 rounded-md bg-primary px-6 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            Continuar
+            <i class="ph-bold ph-arrow-right"></i>
+          </button>
+        </footer>
+      </main>
+    </div>
+
+    <script src="toast.js"></script>
+    <script>
+      function formatSize(bytes) {
+        if (bytes < 1024) return bytes + " B";
+        if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + " KB";
+        return (bytes / 1024 / 1024).toFixed(1) + " MB";
+      }
+
+      function handlePhotoUpload(input) {
+        const file = input.files && input.files[0];
+        if (!file) return;
+        showPhotoPreview(file);
+      }
+
+      function handlePhotoDrop(event) {
+        event.preventDefault();
+        const zone = document.getElementById("uploadZone");
+        zone.classList.remove("border-primary", "bg-primary/5");
+        const file = event.dataTransfer.files && event.dataTransfer.files[0];
+        if (!file || !file.type.startsWith("image/")) {
+          showToast("Solo se admiten imágenes JPG, PNG o WebP", "error");
+          return;
+        }
+        // Sincroniza el input para que el state sea consistente
+        const input = document.getElementById("photoInput");
+        const dt = new DataTransfer();
+        dt.items.add(file);
+        input.files = dt.files;
+        showPhotoPreview(file);
+      }
+
+      function showPhotoPreview(file) {
+        const url = URL.createObjectURL(file);
+        const img = document.getElementById("photoPreview");
+        const fallback = document.getElementById("photoPreviewFallback");
+        img.src = url;
+        img.classList.remove("hidden");
+        fallback.classList.add("hidden");
+
+        document.getElementById("photoName").textContent = file.name;
+        document.getElementById("photoSize").textContent = formatSize(file.size);
+
+        document.getElementById("uploadZone").classList.add("hidden");
+        const done = document.getElementById("uploadDone");
+        done.classList.remove("hidden");
+        done.classList.add("flex");
+        document.getElementById("continueBtn").disabled = false;
+        showToast("Imagen subida correctamente");
+      }
+
+      function resetUpload() {
+        const img = document.getElementById("photoPreview");
+        if (img.src) URL.revokeObjectURL(img.src);
+        img.src = "";
+        img.classList.add("hidden");
+        document.getElementById("photoPreviewFallback").classList.remove("hidden");
+        document.getElementById("photoInput").value = "";
+
+        document.getElementById("uploadDone").classList.add("hidden");
+        document.getElementById("uploadDone").classList.remove("flex");
+        document.getElementById("uploadZone").classList.remove("hidden");
+        document.getElementById("continueBtn").disabled = true;
+        sessionStorage.removeItem("pendingPhoto");
+      }
+
+      // Guarda la imagen en sessionStorage (como base64) para que procesando.html
+      // pueda mostrarla con el efecto scanner. Si falla (imagen muy grande),
+      // procesando.html cae a un placeholder.
+      function goToProcessing() {
+        const input = document.getElementById("photoInput");
+        const file = input.files && input.files[0];
+        if (!file) {
+          window.location.href = "procesando.html";
+          return;
+        }
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          try {
+            sessionStorage.setItem("pendingPhoto", e.target.result);
+          } catch (err) {
+            // Storage lleno o imagen demasiado grande: seguimos sin guardar
+          }
+          window.location.href = "procesando.html";
+        };
+        reader.onerror = () => {
+          window.location.href = "procesando.html";
+        };
+        reader.readAsDataURL(file);
+      }
+    </script>
+  </body>
+</html>

@@ -1,0 +1,800 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>OpenWood · Presupuesto</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <link
+      rel="stylesheet"
+      href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/regular/style.css"
+    />
+    <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/bold/style.css" />
+    <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/fill/style.css" />
+    <link
+      rel="stylesheet"
+      href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/duotone/style.css"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Figtree:wght@300..900&display=swap"
+    />
+    <style type="text/tailwindcss">
+      @theme {
+        --color-background: oklch(100% 0 0);
+        --color-foreground: oklch(21% 0.006 285.885);
+        --color-card: oklch(100% 0 0);
+        --color-card-foreground: oklch(21% 0.006 285.885);
+        --color-primary: #f34700;
+        --color-primary-foreground: oklch(100% 0 0);
+        --color-secondary: oklch(96% 0 0);
+        --color-muted: oklch(96% 0 0);
+        --color-muted-foreground: oklch(50% 0.01 285);
+        --color-accent: oklch(96% 0 0);
+        --color-accent-foreground: oklch(21% 0.006 285.885);
+        --color-destructive: oklch(50% 0.213 27.518);
+        --color-success: #00776f;
+        --color-success-foreground: oklch(100% 0 0);
+        --color-warning: oklch(82% 0.189 84.429);
+        --color-warning-foreground: oklch(41% 0.112 45.904);
+        --color-border: oklch(92% 0 0);
+        --color-input: oklch(92% 0 0);
+        --color-ring: #f34700;
+        --radius: 0.5rem;
+      }
+    </style>
+    <style>
+      :root,
+      body,
+      html {
+        font-family:
+          "Figtree",
+          system-ui,
+          -apple-system,
+          "Segoe UI",
+          Roboto,
+          "Helvetica Neue",
+          Arial,
+          sans-serif;
+      }
+      dialog::backdrop {
+        background: rgba(0, 0, 0, 0.5);
+        backdrop-filter: blur(2px);
+      }
+      dialog[open] {
+        animation: dialogFade 0.15s ease-out;
+      }
+      @keyframes dialogFade {
+        from {
+          opacity: 0;
+          transform: translateY(8px) scale(0.98);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0) scale(1);
+        }
+      }
+      /* Quitar arrows en inputs number */
+      input[type="number"]::-webkit-outer-spin-button,
+      input[type="number"]::-webkit-inner-spin-button {
+        -webkit-appearance: none;
+        margin: 0;
+      }
+      input[type="number"] {
+        -moz-appearance: textfield;
+      }
+
+      /* Animación check de éxito (spinner arc desde arriba en horario) */
+      .success-check-bg {
+        transform: scale(0);
+        transform-origin: center;
+        animation: popIn 0.3s cubic-bezier(0.34, 1.56, 0.64, 1) 0.1s forwards;
+      }
+      .spinner-arc {
+        stroke-dasharray: 240;
+        stroke-dashoffset: 240;
+        transform: rotate(-90deg);
+        transform-origin: center;
+        animation: drawCircle 0.9s cubic-bezier(0.4, 0, 0.2, 1) 0.3s forwards;
+      }
+      .success-check-mark {
+        stroke-dasharray: 48;
+        stroke-dashoffset: 48;
+        animation: drawCheck 0.35s cubic-bezier(0.65, 0, 0.45, 1) 1.3s forwards;
+      }
+      .success-modal-text {
+        opacity: 0;
+        transform: translateY(8px);
+        animation: fadeUp 0.4s ease-out 1.5s forwards;
+      }
+      @keyframes popIn {
+        to {
+          transform: scale(1);
+        }
+      }
+      @keyframes drawCircle {
+        to {
+          stroke-dashoffset: 0;
+        }
+      }
+      @keyframes drawCheck {
+        to {
+          stroke-dashoffset: 0;
+        }
+      }
+      @keyframes fadeUp {
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+    </style>
+    <style>
+      /* === Transiciones entre páginas === */
+      @view-transition {
+        navigation: auto;
+      }
+      body {
+        animation: pageEnter 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+      }
+      @keyframes pageEnter {
+        from {
+          opacity: 0;
+          transform: translateY(6px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+    </style>
+  </head>
+
+  <body class="min-h-screen bg-background text-foreground antialiased">
+    <div class="flex h-screen">
+      <!-- ============== SIDEBAR ============== -->
+      <aside class="flex w-60 shrink-0 flex-col border-r border-border bg-card">
+        <div class="flex h-16 shrink-0 items-center border-b border-border px-5">
+          <a href="inicio.html" class="inline-flex items-center" aria-label="OpenWood — Inicio">
+            <img src="openwood-logo.svg" alt="OpenWood" class="h-5 w-auto" />
+          </a>
+        </div>
+
+        <nav class="flex-1 p-3">
+          <ul class="space-y-1">
+            <li>
+              <a
+                href="inicio.html"
+                class="flex items-center gap-2.5 rounded-md px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground"
+              >
+                <i class="ph ph-house text-lg"></i>
+                Inicio
+              </a>
+            </li>
+            <li>
+              <a
+                href="proyectos.html"
+                class="flex items-center gap-2.5 rounded-md bg-accent px-3 py-2 text-sm font-semibold text-accent-foreground"
+              >
+                <i class="ph-bold ph-folders text-lg"></i>
+                Proyectos
+              </a>
+            </li>
+            <li>
+              <a
+                href="clientes.html"
+                class="flex items-center gap-2.5 rounded-md px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground"
+              >
+                <i class="ph ph-users text-lg"></i>
+                Clientes
+              </a>
+            </li>
+          </ul>
+        </nav>
+
+        <div class="border-t border-border p-3">
+          <ul class="space-y-1">
+            <li>
+              <a
+                href="perfil.html"
+                class="flex items-center gap-2.5 rounded-md px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground"
+              >
+                <i class="ph ph-storefront text-lg"></i>
+                Mi taller
+              </a>
+            </li>
+            <li>
+              <a
+                href="#"
+                class="flex items-center gap-2.5 rounded-md px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground"
+              >
+                <i class="ph ph-compass text-lg"></i>
+                Tour guiado
+              </a>
+            </li>
+            <li>
+              <a
+                href="#"
+                class="flex items-center gap-2.5 rounded-md px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground"
+              >
+                <i class="ph ph-question text-lg"></i>
+                Ayuda
+              </a>
+            </li>
+          </ul>
+        </div>
+      </aside>
+
+      <!-- ============== MAIN ============== -->
+      <main class="flex flex-1 flex-col overflow-hidden bg-muted/40">
+        <!-- Top bar -->
+        <header
+          class="flex h-16 shrink-0 items-center justify-between border-b border-border bg-background px-8"
+        >
+          <div class="flex items-center gap-2 text-sm text-muted-foreground">
+            <a href="proyectos.html" class="hover:text-foreground">Proyectos</a>
+            <i class="ph ph-caret-right text-xs"></i>
+            <span class="font-medium text-foreground">Estantería de salón</span>
+          </div>
+          <button
+            onclick="
+              if (confirm('¿Salir del proyecto sin guardar?')) {
+                queueToast('Proyecto descartado', 'info');
+                window.location.href = 'proyectos.html';
+              }
+            "
+            class="inline-flex h-9 items-center justify-center gap-2 rounded-md border border-input bg-background px-3 text-sm font-medium transition-colors hover:bg-accent hover:text-accent-foreground"
+          >
+            <i class="ph ph-sign-out"></i>
+            Salir
+          </button>
+        </header>
+
+        <!-- Contenido scroll -->
+        <section class="flex-1 overflow-auto">
+          <div class="mx-auto max-w-6xl px-8 py-8">
+            <!-- Step indicator -->
+            <div class="mb-8">
+              <nav class="flex items-center gap-2 text-xs font-medium">
+                <span class="inline-flex items-center gap-1.5 text-muted-foreground">
+                  <span
+                    class="inline-flex h-5 w-5 items-center justify-center rounded-full bg-success text-xs text-success-foreground"
+                  >
+                    <i class="ph-bold ph-check"></i>
+                  </span>
+                  Foto
+                </span>
+                <i class="ph ph-caret-right text-muted-foreground"></i>
+                <span class="inline-flex items-center gap-1.5 text-muted-foreground">
+                  <span
+                    class="inline-flex h-5 w-5 items-center justify-center rounded-full bg-success text-xs text-success-foreground"
+                  >
+                    <i class="ph-bold ph-check"></i>
+                  </span>
+                  Piezas
+                </span>
+                <i class="ph ph-caret-right text-muted-foreground"></i>
+                <span class="inline-flex items-center gap-1.5 text-foreground">
+                  <span
+                    class="inline-flex h-5 w-5 items-center justify-center rounded-full bg-primary text-[11px] font-bold text-primary-foreground"
+                  >
+                    3
+                  </span>
+                  Presupuesto
+                </span>
+              </nav>
+            </div>
+
+            <!-- Heading -->
+            <div class="mb-8">
+              <h1 class="mb-2 text-3xl font-bold tracking-tight">Presupuesto del proyecto</h1>
+              <p class="text-base leading-relaxed text-muted-foreground">
+                Los materiales se han calculado a partir de la lista de piezas. Añade el resto de
+                costes (mano de obra, acabado, transporte…) para tener el total que mandarás a tu
+                cliente.
+              </p>
+            </div>
+
+            <!-- ===== Resumen de materiales ===== -->
+            <div class="mb-6 overflow-hidden rounded-lg border border-border bg-card">
+              <div class="flex items-center justify-between border-b border-border px-6 py-4">
+                <div>
+                  <h2 class="text-base font-semibold">Materiales</h2>
+                  <p class="text-xs text-muted-foreground">Calculados desde la lista de piezas</p>
+                </div>
+                <a
+                  href="lista-piezas.html"
+                  class="inline-flex items-center gap-1 text-xs font-medium text-muted-foreground hover:text-foreground"
+                >
+                  <i class="ph ph-pencil-simple"></i>
+                  Editar piezas
+                </a>
+              </div>
+
+              <table class="w-full text-sm">
+                <tbody>
+                  <tr class="border-b border-border">
+                    <td class="px-6 py-3">5 piezas estructurales</td>
+                    <td class="px-6 py-3 text-right text-muted-foreground tabular-nums">
+                      Pino macizo, contrachapado
+                    </td>
+                    <td class="w-32 px-6 py-3 text-right font-medium tabular-nums">202,00 €</td>
+                  </tr>
+                  <tr>
+                    <td class="px-6 py-3">3 herrajes</td>
+                    <td class="px-6 py-3 text-right text-muted-foreground tabular-nums">
+                      Tornillos, escuadras, tarugos
+                    </td>
+                    <td class="w-32 px-6 py-3 text-right font-medium tabular-nums">15,20 €</td>
+                  </tr>
+                </tbody>
+                <tfoot class="border-t border-border bg-muted/40">
+                  <tr>
+                    <td colspan="2" class="px-6 py-3 text-sm font-semibold">Subtotal materiales</td>
+                    <td
+                      class="px-6 py-3 text-right font-semibold tabular-nums"
+                      id="subtotalMateriales"
+                    >
+                      217,20 €
+                    </td>
+                  </tr>
+                </tfoot>
+              </table>
+            </div>
+
+            <!-- ===== Costes adicionales (editables) ===== -->
+            <div class="mb-6 overflow-hidden rounded-lg border border-border bg-card">
+              <div class="border-b border-border px-6 py-4">
+                <h2 class="text-base font-semibold">Otros costes</h2>
+                <p class="text-xs text-muted-foreground">
+                  Rellena solo lo que aplique a este proyecto.
+                </p>
+              </div>
+
+              <div class="divide-y divide-border" id="costesContainer">
+                <!-- Mano de obra -->
+                <div class="grid grid-cols-12 items-center gap-3 px-6 py-4">
+                  <div class="col-span-5 flex items-center gap-2.5">
+                    <i class="ph-duotone ph-hammer text-xl text-muted-foreground"></i>
+                    <div>
+                      <p class="text-sm font-medium">Mano de obra</p>
+                      <p class="text-xs text-muted-foreground">Horas estimadas × tu tarifa</p>
+                    </div>
+                  </div>
+                  <div class="col-span-3">
+                    <div class="flex items-center gap-1.5">
+                      <input
+                        type="number"
+                        id="horasMO"
+                        value="8"
+                        min="0"
+                        step="0.5"
+                        oninput="recalc()"
+                        class="flex h-9 w-16 rounded-md border border-input bg-background px-2 text-right text-sm tabular-nums focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                      />
+                      <span class="text-xs text-muted-foreground">h</span>
+                      <span class="text-xs text-muted-foreground">×</span>
+                      <input
+                        type="number"
+                        id="tarifaMO"
+                        value="25"
+                        min="0"
+                        step="1"
+                        oninput="recalc()"
+                        class="flex h-9 w-16 rounded-md border border-input bg-background px-2 text-right text-sm tabular-nums focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                      />
+                      <span class="text-xs text-muted-foreground">€/h</span>
+                    </div>
+                  </div>
+                  <div class="col-span-4 text-right font-semibold tabular-nums" id="totalMO">
+                    200,00 €
+                  </div>
+                </div>
+
+                <!-- Acabado -->
+                <div class="grid grid-cols-12 items-center gap-3 px-6 py-4">
+                  <div class="col-span-5 flex items-center gap-2.5">
+                    <i class="ph-duotone ph-paint-brush text-xl text-muted-foreground"></i>
+                    <div>
+                      <p class="text-sm font-medium">Acabado</p>
+                      <p class="text-xs text-muted-foreground">Lijado, barniz, pintura</p>
+                    </div>
+                  </div>
+                  <div class="col-span-3"></div>
+                  <div class="col-span-4 text-right">
+                    <div
+                      class="inline-flex h-9 items-center gap-1 rounded-md border border-input bg-background px-2"
+                    >
+                      <input
+                        type="number"
+                        id="acabado"
+                        value="25"
+                        min="0"
+                        step="1"
+                        oninput="recalc()"
+                        class="w-16 bg-transparent text-right text-sm tabular-nums focus:outline-none"
+                      />
+                      <span class="text-xs text-muted-foreground">€</span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Transporte -->
+                <div class="grid grid-cols-12 items-center gap-3 px-6 py-4">
+                  <div class="col-span-5 flex items-center gap-2.5">
+                    <i class="ph-duotone ph-truck text-xl text-muted-foreground"></i>
+                    <div>
+                      <p class="text-sm font-medium">Transporte e instalación</p>
+                      <p class="text-xs text-muted-foreground">
+                        Entrega y montaje en casa del cliente
+                      </p>
+                    </div>
+                  </div>
+                  <div class="col-span-3"></div>
+                  <div class="col-span-4 text-right">
+                    <div
+                      class="inline-flex h-9 items-center gap-1 rounded-md border border-input bg-background px-2"
+                    >
+                      <input
+                        type="number"
+                        id="transporte"
+                        value="40"
+                        min="0"
+                        step="1"
+                        oninput="recalc()"
+                        class="w-16 bg-transparent text-right text-sm tabular-nums focus:outline-none"
+                      />
+                      <span class="text-xs text-muted-foreground">€</span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Otro coste personalizado -->
+                <div
+                  id="otroCosteRow"
+                  class="grid hidden grid-cols-12 items-center gap-3 px-6 py-4"
+                >
+                  <div class="col-span-5 flex items-center gap-2.5">
+                    <i class="ph-duotone ph-plus-circle text-xl text-muted-foreground"></i>
+                    <input
+                      type="text"
+                      id="otroCosteNombre"
+                      placeholder="Concepto"
+                      class="h-9 flex-1 rounded-md border border-input bg-background px-3 text-sm focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                    />
+                  </div>
+                  <div class="col-span-3"></div>
+                  <div class="col-span-4 flex items-center justify-end gap-2 text-right">
+                    <div
+                      class="inline-flex h-9 items-center gap-1 rounded-md border border-input bg-background px-2"
+                    >
+                      <input
+                        type="number"
+                        id="otroCoste"
+                        value="0"
+                        min="0"
+                        step="1"
+                        oninput="recalc()"
+                        class="w-16 bg-transparent text-right text-sm tabular-nums focus:outline-none"
+                      />
+                      <span class="text-xs text-muted-foreground">€</span>
+                    </div>
+                    <button
+                      type="button"
+                      onclick="hideOtroCoste()"
+                      class="text-muted-foreground transition-colors hover:text-destructive"
+                      aria-label="Quitar"
+                    >
+                      <i class="ph ph-x text-base"></i>
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="border-t border-border bg-muted/20 px-6 py-3">
+                <button
+                  type="button"
+                  onclick="showOtroCoste()"
+                  id="addOtroCosteBtn"
+                  class="inline-flex items-center gap-1.5 text-sm font-medium text-muted-foreground hover:text-foreground"
+                >
+                  <i class="ph ph-plus"></i>
+                  Añadir otro concepto
+                </button>
+              </div>
+            </div>
+
+            <!-- ===== Total ===== -->
+            <div class="overflow-hidden rounded-lg border border-border bg-card">
+              <div class="space-y-2 px-6 py-4 text-sm">
+                <div class="flex items-center justify-between">
+                  <span class="text-muted-foreground">Subtotal materiales</span>
+                  <span class="tabular-nums" id="rSubtotalMat">217,20 €</span>
+                </div>
+                <div class="flex items-center justify-between">
+                  <span class="text-muted-foreground">Mano de obra</span>
+                  <span class="tabular-nums" id="rMO">200,00 €</span>
+                </div>
+                <div class="flex items-center justify-between">
+                  <span class="text-muted-foreground">Acabado</span>
+                  <span class="tabular-nums" id="rAcabado">25,00 €</span>
+                </div>
+                <div class="flex items-center justify-between">
+                  <span class="text-muted-foreground">Transporte e instalación</span>
+                  <span class="tabular-nums" id="rTransporte">40,00 €</span>
+                </div>
+                <div class="flex hidden items-center justify-between" id="rOtroRow">
+                  <span class="text-muted-foreground" id="rOtroLabel">Otro</span>
+                  <span class="tabular-nums" id="rOtro">0,00 €</span>
+                </div>
+              </div>
+              <div class="border-t border-border bg-muted/30 px-6 py-3">
+                <div class="flex items-center justify-between text-sm">
+                  <span class="font-medium">Subtotal</span>
+                  <span class="font-medium tabular-nums" id="rSubtotal">482,20 €</span>
+                </div>
+                <div class="mt-1 flex items-center justify-between text-sm">
+                  <span class="text-muted-foreground">IVA (21 %)</span>
+                  <span class="text-muted-foreground tabular-nums" id="rIVA">101,26 €</span>
+                </div>
+              </div>
+              <div
+                class="flex items-center justify-between border-t-2 border-foreground bg-card px-6 py-4"
+              >
+                <span class="text-lg font-bold">Total</span>
+                <span class="text-2xl font-bold tabular-nums" id="rTotal">583,46 €</span>
+              </div>
+            </div>
+
+            <!-- ===== Card: Descargar dossier ===== -->
+            <div class="mt-6 flex items-center gap-5 rounded-lg border border-border bg-card p-5">
+              <div
+                class="flex h-14 w-14 shrink-0 items-center justify-center rounded-md bg-primary/10"
+              >
+                <i class="ph-duotone ph-file-text text-2xl text-primary"></i>
+              </div>
+              <div class="min-w-0 flex-1">
+                <h3 class="mb-1 flex items-center gap-2 text-base font-semibold">
+                  Dossier completo del proyecto
+                  <span
+                    id="dossierBadge"
+                    class="hidden inline-flex items-center gap-1 rounded-md border border-success/30 bg-success/15 px-2 py-0.5 text-xs font-semibold text-success"
+                  >
+                    <i class="ph-bold ph-check"></i>
+                    Descargado
+                  </span>
+                </h3>
+                <p class="text-sm leading-relaxed text-muted-foreground">
+                  PDF con datos del cliente, lista de piezas y herrajes, planos generados y desglose
+                  del presupuesto. Listo para enviar.
+                </p>
+              </div>
+              <button
+                id="downloadDossierBtn"
+                onclick="downloadDossier()"
+                class="inline-flex h-10 shrink-0 items-center justify-center gap-2 rounded-md border border-input bg-background px-4 text-sm font-medium transition-colors hover:bg-accent"
+              >
+                <i class="ph-bold ph-download-simple"></i>
+                Descargar dossier
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Bottom bar -->
+        <footer
+          class="flex h-20 shrink-0 items-center gap-3 border-t border-border bg-background px-8"
+        >
+          <button
+            onclick="window.location.href = 'lista-piezas.html'"
+            class="inline-flex h-10 items-center justify-center gap-2 rounded-md border border-input bg-background px-4 text-sm font-medium transition-colors hover:bg-accent"
+          >
+            <i class="ph-bold ph-arrow-left"></i>
+            Volver a las piezas
+          </button>
+          <div class="flex-1 text-center text-sm text-muted-foreground">
+            <span class="font-semibold text-foreground tabular-nums" id="rTotalFooter"
+              >583,46 €</span
+            >
+            IVA incluido
+          </div>
+          <button
+            onclick="finalizarProyecto()"
+            class="inline-flex h-10 items-center justify-center gap-2 rounded-md bg-primary px-6 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
+          >
+            <i class="ph-bold ph-check"></i>
+            Finalizar y guardar proyecto
+          </button>
+        </footer>
+      </main>
+    </div>
+
+    <!-- ============== MODAL: Proyecto guardado ============== -->
+    <dialog
+      id="confirmadoModal"
+      class="m-auto w-full max-w-md rounded-lg border border-border bg-card p-0 text-card-foreground shadow-lg backdrop:bg-black/50"
+    >
+      <div class="flex flex-col items-center px-8 py-10 text-center">
+        <!-- Check animado (circunferencia se completa desde arriba en horario) -->
+        <div class="relative mb-6 h-24 w-24">
+          <div class="success-check-bg absolute inset-0 rounded-full bg-success/10"></div>
+          <svg
+            class="absolute inset-0 h-full w-full"
+            viewBox="0 0 80 80"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <circle cx="40" cy="40" r="38" stroke="oklch(94% 0 0)" stroke-width="4" fill="none" />
+            <circle
+              class="spinner-arc"
+              cx="40"
+              cy="40"
+              r="38"
+              stroke="#00776f"
+              stroke-width="4"
+              stroke-linecap="round"
+              fill="none"
+            />
+            <path
+              class="success-check-mark"
+              d="M25 41 L36 52 L56 30"
+              stroke="#00776f"
+              stroke-width="5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+        </div>
+
+        <div class="success-modal-text">
+          <h2 class="mb-2 text-xl font-semibold">¡Proyecto guardado!</h2>
+          <p id="confirmadoMsg" class="mb-6 text-sm leading-relaxed text-muted-foreground">
+            Lo tienes disponible en
+            <span class="font-medium text-foreground">Proyectos</span>. Puedes descargar el dossier
+            desde ahí siempre que quieras.
+          </p>
+          <div class="flex w-full flex-col gap-2">
+            <button
+              id="modalDownloadDossier"
+              onclick="downloadDossierFromModal()"
+              class="inline-flex h-10 items-center justify-center gap-2 rounded-md bg-primary px-6 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
+            >
+              <i class="ph-bold ph-download-simple"></i>
+              Descargar dossier
+            </button>
+            <button
+              onclick="goToMisProyectos()"
+              class="inline-flex h-9 items-center justify-center rounded-md text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
+            >
+              Ir a Proyectos
+            </button>
+          </div>
+        </div>
+      </div>
+    </dialog>
+
+    <script src="toast.js"></script>
+    <script>
+      const MATERIALES_BASE = 217.2;
+      const IVA_RATE = 0.21;
+
+      function fmt(n) {
+        return (
+          n
+            .toFixed(2)
+            .replace(".", ",")
+            .replace(/\B(?=(\d{3})+(?!\d))/g, ".") + " €"
+        );
+      }
+
+      function recalc() {
+        const horas = parseFloat(document.getElementById("horasMO").value) || 0;
+        const tarifa = parseFloat(document.getElementById("tarifaMO").value) || 0;
+        const acabado = parseFloat(document.getElementById("acabado").value) || 0;
+        const transporte = parseFloat(document.getElementById("transporte").value) || 0;
+        const otroVisible = !document.getElementById("otroCosteRow").classList.contains("hidden");
+        const otro = otroVisible ? parseFloat(document.getElementById("otroCoste").value) || 0 : 0;
+        const otroNombre = document.getElementById("otroCosteNombre").value.trim();
+
+        const totalMO = horas * tarifa;
+        const subtotal = MATERIALES_BASE + totalMO + acabado + transporte + otro;
+        const iva = subtotal * IVA_RATE;
+        const total = subtotal + iva;
+
+        document.getElementById("totalMO").textContent = fmt(totalMO);
+        document.getElementById("rSubtotalMat").textContent = fmt(MATERIALES_BASE);
+        document.getElementById("rMO").textContent = fmt(totalMO);
+        document.getElementById("rAcabado").textContent = fmt(acabado);
+        document.getElementById("rTransporte").textContent = fmt(transporte);
+
+        const rOtroRow = document.getElementById("rOtroRow");
+        if (otroVisible && (otro > 0 || otroNombre)) {
+          rOtroRow.classList.remove("hidden");
+          rOtroRow.classList.add("flex");
+          document.getElementById("rOtroLabel").textContent = otroNombre || "Otro concepto";
+          document.getElementById("rOtro").textContent = fmt(otro);
+        } else {
+          rOtroRow.classList.add("hidden");
+          rOtroRow.classList.remove("flex");
+        }
+
+        document.getElementById("rSubtotal").textContent = fmt(subtotal);
+        document.getElementById("rIVA").textContent = fmt(iva);
+        document.getElementById("rTotal").textContent = fmt(total);
+        document.getElementById("rTotalFooter").textContent = fmt(total);
+      }
+
+      function showOtroCoste() {
+        const row = document.getElementById("otroCosteRow");
+        row.classList.remove("hidden");
+        row.classList.add("grid");
+        document.getElementById("addOtroCosteBtn").style.display = "none";
+        document.getElementById("otroCosteNombre").focus();
+        recalc();
+      }
+      function hideOtroCoste() {
+        const row = document.getElementById("otroCosteRow");
+        row.classList.add("hidden");
+        row.classList.remove("grid");
+        document.getElementById("addOtroCosteBtn").style.display = "";
+        document.getElementById("otroCoste").value = "0";
+        document.getElementById("otroCosteNombre").value = "";
+        recalc();
+      }
+
+      let dossierDownloaded = false;
+
+      function downloadDossier() {
+        if (dossierDownloaded) {
+          showToast("El dossier ya está descargado", "info");
+          return;
+        }
+        dossierDownloaded = true;
+        // Cambiar UI de la card: badge "Descargado" + botón cambia estado
+        document.getElementById("dossierBadge").classList.remove("hidden");
+        document.getElementById("dossierBadge").classList.add("inline-flex");
+        const btn = document.getElementById("downloadDossierBtn");
+        btn.innerHTML = '<i class="ph-bold ph-check"></i> Descargado';
+        btn.classList.remove("hover:bg-accent");
+        btn.classList.add("text-success", "border-success/30");
+        showToast("Dossier descargado (Estanteria-salon.pdf)", "success");
+      }
+
+      function finalizarProyecto() {
+        // Ajustar el contenido de la modal según si descargó el dossier o no
+        const downloadBtn = document.getElementById("modalDownloadDossier");
+        const msg = document.getElementById("confirmadoMsg");
+
+        if (dossierDownloaded) {
+          // Ya tiene dossier → solo botón "Ir a mis proyectos"
+          downloadBtn.classList.add("hidden");
+          msg.innerHTML =
+            'Lo tienes disponible en <span class="font-medium text-foreground">Proyectos</span> con el dossier ya descargado.';
+        } else {
+          downloadBtn.classList.remove("hidden");
+          msg.innerHTML =
+            'Lo tienes disponible en <span class="font-medium text-foreground">Proyectos</span>. Puedes descargar el dossier desde ahí siempre que quieras.';
+        }
+        document.getElementById("confirmadoModal").showModal();
+      }
+
+      function downloadDossierFromModal() {
+        downloadDossier();
+        document.getElementById("modalDownloadDossier").classList.add("hidden");
+        document.getElementById("confirmadoMsg").innerHTML =
+          'Lo tienes disponible en <span class="font-medium text-foreground">Proyectos</span> con el dossier ya descargado.';
+      }
+
+      function goToMisProyectos() {
+        document.getElementById("confirmadoModal").close();
+        queueToast("Proyecto guardado correctamente", "success");
+        window.location.href = "proyectos.html";
+      }
+
+      // Init
+      recalc();
+    </script>
+  </body>
+</html>
