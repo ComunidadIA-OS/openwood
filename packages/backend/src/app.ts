@@ -6,7 +6,9 @@ import { requestId } from "hono/request-id";
 import { secureHeaders } from "hono/secure-headers";
 
 import { analizarRoutes } from "./routes/analizar.js";
+import { chatRoutes } from "./routes/chat.js";
 import { clientesRoutes } from "./routes/clientes.js";
+import { freecadRoutes } from "./routes/freecad.js";
 import { healthRoutes } from "./routes/health.js";
 import { imagenServeRoutes, imagenUploadRoutes } from "./routes/imagen.js";
 import { presupuestosRoutes } from "./routes/presupuestos.js";
@@ -23,6 +25,8 @@ const app = new Hono()
   .route("/proyectos", proyectosRoutes)
   .route("/proyectos", imagenUploadRoutes)
   .route("/proyectos", analizarRoutes)
+  .route("/proyectos", chatRoutes)
+  .route("/proyectos", freecadRoutes)
   .route("/proyectos", presupuestosRoutes)
   .route("/imagen", imagenServeRoutes);
 

@@ -29,19 +29,27 @@ db.pragma("foreign_keys = ON");
 const DB_DIR = dirname(fileURLToPath(import.meta.url));
 db.exec(readFileSync(join(DB_DIR, "schema.sql"), "utf-8"));
 
-const existingCols = db.prepare("PRAGMA table_info(presupuesto)").all() as { name: string }[];
-const colNames = new Set(existingCols.map((c) => c.name));
-const newCols = [
+function ensureColumns(table: string, cols: ReadonlyArray<readonly [string, string]>) {
+  const existing = db.prepare(`PRAGMA table_info(${table})`).all() as { name: string }[];
+  const have = new Set(existing.map((c) => c.name));
+  for (const [name, type] of cols) {
+    if (!have.has(name)) db.exec(`ALTER TABLE ${table} ADD COLUMN ${name} ${type}`);
+  }
+}
+
+ensureColumns("presupuesto", [
   ["horas_mo", "REAL    DEFAULT 0"],
   ["tarifa_mo", "REAL    DEFAULT 0"],
   ["acabado", "REAL    DEFAULT 0"],
   ["transporte", "REAL    DEFAULT 0"],
   ["otro_nombre", "TEXT"],
   ["otro_valor", "REAL    DEFAULT 0"],
-] as const;
-for (const [name, type] of newCols) {
-  if (!colNames.has(name)) db.exec(`ALTER TABLE presupuesto ADD COLUMN ${name} ${type}`);
-}
+]);
+
+ensureColumns("piezas", [
+  ["tipo", "TEXT DEFAULT 'pieza'"],
+  ["descripcion", "TEXT"],
+]);
 
 const clientesCount = (db.prepare("SELECT COUNT(*) AS n FROM clientes").get() as { n: number }).n;
 if (clientesCount === 0) {
