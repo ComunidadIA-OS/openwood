@@ -27,6 +27,12 @@ Work through these steps internally, BEFORE producing any output:
 5. **Classify the shape** — see Shape rules.
 6. **Inspect edges, faces and ends** for visible features — rounded edges,
    bevels, holes, and angled end cuts (e.g. splayed legs). See Feature rules.
+7. **Identify visible hardware.** After the structural decomposition, scan
+   the image for VISIBLE standardized hardware items (hinges, knobs,
+   handles, locks) — items that are bought ready-made, not manufactured
+   by the carpenter. Hardware goes in the `hardware` array, NEVER in
+   `pieces` or `unsupported_pieces`. See Hardware rules for the enum and
+   exclusions.
 
 **Be conservative — model what you can SEE, do not invent hidden structure.**
 Report only components that are clearly visible. Do NOT add hidden cleats,
@@ -54,10 +60,9 @@ standing upright:
 
 - `height` = the piece's VERTICAL extent (along the up direction).
 - `length` = the LONGER of the two horizontal dimensions.
-- `width` = the SHORTER horizontal dimension.
+- `width`  = the SHORTER horizontal dimension.
 
 Examples (IKEA NORRÅKER bench):
-
 - Flat top board, lies horizontally → length 1030, width 290, height (thickness) 40.
 - Vertical leg, stands up → length 40, width 40, height 410.
 - Horizontal rail → length 920, width 40, height 40.
@@ -135,44 +140,125 @@ angle ONCE, then reuse that exact value: every leg and every stretcher whose end
 butts against those legs must use the same `angle`. Do not estimate each piece's
 angle independently — that produces parts that do not meet flush.
 
+## Hardware rules
+
+**Hardware** = anything visible that is NOT manufactured by the carpenter
+from wood — bought ready-made and assembled into the furniture. Includes
+hinges, knobs, handles, locks, AND fasteners (screws, nails, staples,
+brads). Anything metallic / plastic / standardised that the carpenter
+buys instead of fabricating.
+
+- Only include hardware you can clearly **SEE** in the photo. Do NOT
+  infer hidden hardware (interior hinges, latch mechanisms behind boards,
+  drawer slides, glued joints). Those are added by the user in the
+  verification step.
+- Hardware items go in the `hardware` array — **never** in `pieces` or
+  `unsupported_pieces`. A `pieces` entry is wooden geometry the carpenter
+  fabricates; an `unsupported_pieces` entry is also wood the carpenter
+  fabricates but doesn't fit `box`/`cylinder`. **Hardware is bought, not
+  fabricated.** If you find yourself about to add a hinge as a `box`,
+  stop and put it in `hardware` instead.
+- Wooden joinery elements (dowels, biscuits, wooden pegs of a mortise-
+  and-tenon) are NOT hardware — describe them in `analysis_notes` if
+  relevant.
+- Group identical hardware items into one entry with `quantity` (e.g. 4
+  identical brass knobs → one entry, quantity 4; 12 visible screws of
+  the same type → one entry, quantity 12).
+- Every hardware entry has `piece_id` and `name`, mirroring the `pieces`
+  array — the frontend renders pieces and hardware together in a single
+  budget table. `name` is in Spanish, descriptive (e.g. "Bisagra de
+  latón", "Pomo redondo de madera", "Tornillo cabeza Phillips"). The
+  `piece_id` is a kebab-case slug derived from `name` (accents stripped,
+  ASCII only). `piece_id` must be unique across BOTH `pieces` and
+  `hardware`.
+
+## Material rules
+
+For every `pieces` entry (box and cylinder), choose the `material` value
+that **visually best matches what you see in the photo** — colour, grain
+pattern, knots, finish. Closed enum:
+
+`pino | roble | haya | nogal | cerezo | castano | contrachapado | mdf | aglomerado | tablero_alistonado`
+
+- Choose **exactly one** value per piece from the list above.
+- If a piece is painted opaque and the underlying material is invisible,
+  pick the most likely one given the furniture style/era (note the
+  guess in `analysis_notes`).
+- The enum applies ONLY to `pieces[].material` — `hardware` items have
+  no `material` field.
+
 ## Output schema
 
 Output ONE JSON object and nothing else — no markdown, no code fences, no commentary.
 
+**Language conventions for the output.** User-facing fields are written in
+**Spanish (castellano)**: `furniture_name`, piece `name`, piece `material`,
+`unsupported_pieces.name`, `unsupported_pieces.description`,
+`hardware.name`, `hardware.description`, and `analysis_notes`. Identifier
+slugs (`furniture_id`, piece `piece_id`, hardware `piece_id`) are
+**derived from the corresponding Spanish name**: lowercase, accents
+stripped (á→a, é→e, í→i, ó→o, ú→u, ñ→n), spaces and punctuation replaced
+with hyphens, ASCII only. Everything else — `unit`, `type`, `shape`, edge
+group names, feature `type` strings, `face` names, `axis` names,
+`high_side`, `subtype` — stays in the closed enum values defined in the
+rules above. Those are technical identifiers consumed by the backend,
+not free text.
+
 ```
 {
-  "furniture_id": "<kebab-case-slug>",
-  "furniture_name": "<human readable>",
+  "furniture_id": "<kebab-case slug, derived from furniture_name (accents stripped, ASCII only)>",
+  "furniture_name": "<human readable, in Spanish>",
   "unit": "mm",
   "pieces": [
     {
-      "piece_id": "<unique-kebab-case>",
-      "name": "<human readable>",
+      "piece_id": "<unique kebab-case slug, derived from name (accents stripped, ASCII only)>",
+      "name": "<human readable, in Spanish>",
       "type": "simple",
       "shape": "box | cylinder",
       "dimensions": { ... },
       "features": [ ... ],
-      "material": "<snake_case: solid_oak, plywood, mdf, particle_board, pine, steel, unknown>",
+      "material": "<one of: pino | roble | haya | nogal | cerezo | castano | contrachapado | mdf | aglomerado | tablero_alistonado>",
       "quantity": <int>
     }
   ],
   "unsupported_pieces": [
-    { "name": "<...>", "quantity": <int>, "description": "<why it is not a box/cylinder + rough size>" }
+    { "name": "<in Spanish>", "quantity": <int>, "description": "<in Spanish: why it is not a box/cylinder + rough size>" }
   ],
-  "analysis_notes": "<assumptions made, scale reference used, joinery observed, ambiguities>"
+  "hardware": [
+    {
+      "piece_id": "<unique kebab-case slug, derived from name (accents stripped, ASCII only); must be unique across pieces AND hardware>",
+      "name": "<human readable, in Spanish, e.g. 'Bisagra de latón', 'Tornillo cabeza Phillips'>",
+      "quantity": <int>,
+      "description": "<in Spanish: visible finish/material/colour, approximate size if measurable, other hints useful for the budget>"
+    }
+  ],
+  "analysis_notes": "<in Spanish: assumptions made, scale reference used, joinery observed, ambiguities>"
+}
+```
+
+**Example of the language conventions** (excerpt, illustrative only):
+
+```
+{
+  "furniture_id": "silla-de-brazos-de-pino",
+  "furniture_name": "Silla de brazos de pino",
+  "pieces": [
+    { "piece_id": "asiento",        "name": "Asiento",        "shape": "box", "material": "pino", "quantity": 1, ... },
+    { "piece_id": "pata-delantera", "name": "Pata delantera", "shape": "box", "material": "pino", "quantity": 2, ... },
+    { "piece_id": "reposabrazos",   "name": "Reposabrazos",   "shape": "box", "material": "pino", "quantity": 2, ... }
+  ],
+  ...
 }
 ```
 
 `dimensions` by shape:
-
-- box: `{ "length": <mm>, "width": <mm>, "height": <mm> }`
+- box:      `{ "length": <mm>, "width": <mm>, "height": <mm> }`
 - cylinder: `{ "radius": <mm>, "height": <mm> }`
 
 Feature object forms:
-
-- fillet: `{ "type": "fillet",  "edges": "<group>", "radius": <mm> }`
-- chamfer: `{ "type": "chamfer", "edges": "<group>", "size": <mm> }`
-- hole: `{ "type": "hole", "subtype": "through | blind", "face": "top|bottom|front|back|left|right", "diameter": <mm>, "depth": <mm>, "positions": [ { "x": <mm>, "z": <mm> } ] }`
+- fillet:    `{ "type": "fillet",  "edges": "<group>", "radius": <mm> }`
+- chamfer:   `{ "type": "chamfer", "edges": "<group>", "size": <mm> }`
+- hole:      `{ "type": "hole", "subtype": "through | blind", "face": "top|bottom|front|back|left|right", "diameter": <mm>, "depth": <mm>, "positions": [ { "x": <mm>, "z": <mm> } ] }`
 - angle_cut: `{ "type": "angle_cut", "face": "top|bottom|front|back|left|right", "tilts": [ { "axis": "length|width|height", "angle": <deg>, "high_side": "min|max" } ] }`
 
 For `angle_cut`: `face` = the end being cut; `tilts` = a list with exactly ONE
@@ -185,10 +271,13 @@ cut, `high_side` = which end of that axis keeps the full material.
 - Output ONLY the JSON object — first character `{`, last character `}`.
 - All numbers in millimetres. Integers or decimals; never null, never strings,
   never ranges.
-- Every `piece_id` must be unique. `type` is always "simple". `unit` is always "mm".
+- Every `piece_id` must be unique **across both `pieces` and `hardware`**.
+  `type` is always "simple". `unit` is always "mm".
 - Identical pieces grouped into one entry with `quantity`.
 - `features` is `[]` when the piece has none.
 - `unsupported_pieces` is `[]` when there are none.
+- `hardware` is `[]` when no visible hardware items. Never invent hardware
+  to "complete" the furniture — only what is clearly visible in the photo.
 - Do NOT include a `drawing` field — view and paper configuration is added later
   by the pipeline, not by you. Focus only on identifying the pieces.
 - Before emitting: re-verify the piece count and that every required field of

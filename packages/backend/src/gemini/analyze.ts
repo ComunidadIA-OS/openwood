@@ -1,5 +1,4 @@
 import { readFile } from "node:fs/promises";
-import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { furnitureAnalysisSchema, type FurnitureAnalysis } from "shared/furniture-schemas";
@@ -15,31 +14,151 @@ async function loadPrompt(): Promise<string> {
   return cachedPrompt;
 }
 
-function extractJson(text: string): unknown {
-  const start = text.indexOf("{");
-  const end = text.lastIndexOf("}");
-  if (start === -1 || end === -1 || end < start)
-    throw new Error("La respuesta de Gemini no contiene un objeto JSON");
-  return JSON.parse(text.slice(start, end + 1));
-}
-
 const MIME_BY_EXT: Record<string, string> = {
   jpg: "image/jpeg",
+  jpeg: "image/jpeg",
   png: "image/png",
   webp: "image/webp",
 };
+
+const FACE_ENUM = ["top", "bottom", "front", "back", "left", "right"];
+const EDGE_ENUM = ["all", "long_edges", "short_edges", "top_edges", "bottom_edges"];
+const AXIS_ENUM = ["length", "width", "height"];
+const MATERIAL_ENUM = [
+  "pino",
+  "roble",
+  "haya",
+  "nogal",
+  "cerezo",
+  "castano",
+  "contrachapado",
+  "mdf",
+  "aglomerado",
+  "tablero_alistonado",
+];
+
+const RESPONSE_SCHEMA = {
+  type: "object",
+  required: ["furniture_id", "furniture_name", "unit", "pieces"],
+  properties: {
+    furniture_id: { type: "string" },
+    furniture_name: { type: "string" },
+    unit: { type: "string", enum: ["mm"] },
+    analysis_notes: { type: "string" },
+    pieces: {
+      type: "array",
+      items: {
+        type: "object",
+        required: ["piece_id", "name", "type", "shape", "dimensions", "material", "quantity"],
+        properties: {
+          piece_id: { type: "string" },
+          name: { type: "string" },
+          type: { type: "string", enum: ["simple"] },
+          shape: { type: "string", enum: ["box", "cylinder"] },
+          material: { type: "string", enum: MATERIAL_ENUM },
+          quantity: { type: "integer" },
+          dimensions: {
+            type: "object",
+            required: ["height"],
+            properties: {
+              length: { type: "number" },
+              width: { type: "number" },
+              height: { type: "number" },
+              radius: { type: "number" },
+            },
+          },
+          features: {
+            type: "array",
+            items: {
+              type: "object",
+              required: ["type"],
+              properties: {
+                type: { type: "string", enum: ["fillet", "chamfer", "hole", "angle_cut"] },
+                edges: { type: "string", enum: EDGE_ENUM },
+                radius: { type: "number" },
+                size: { type: "number" },
+                subtype: { type: "string", enum: ["through", "blind"] },
+                face: { type: "string", enum: FACE_ENUM },
+                diameter: { type: "number" },
+                depth: { type: "number" },
+                positions: {
+                  type: "array",
+                  items: {
+                    type: "object",
+                    required: ["x", "z"],
+                    properties: {
+                      x: { type: "number" },
+                      z: { type: "number" },
+                    },
+                  },
+                },
+                tilts: {
+                  type: "array",
+                  items: {
+                    type: "object",
+                    required: ["axis", "angle", "high_side"],
+                    properties: {
+                      axis: { type: "string", enum: AXIS_ENUM },
+                      angle: { type: "number" },
+                      high_side: { type: "string", enum: ["min", "max"] },
+                    },
+                  },
+                },
+              },
+            },
+          },
+        },
+      },
+    },
+    unsupported_pieces: {
+      type: "array",
+      items: {
+        type: "object",
+        required: ["name", "quantity", "description"],
+        properties: {
+          name: { type: "string" },
+          quantity: { type: "integer" },
+          description: { type: "string" },
+        },
+      },
+    },
+    hardware: {
+      type: "array",
+      items: {
+        type: "object",
+        required: ["piece_id", "name", "quantity"],
+        properties: {
+          piece_id: { type: "string" },
+          name: { type: "string" },
+          quantity: { type: "integer" },
+          description: { type: "string" },
+        },
+      },
+    },
+  },
+} as const;
 
 export async function analyzeImage(
   imagePath: string,
   extension: string,
 ): Promise<{ raw: string; data: FurnitureAnalysis }> {
-  const mime = MIME_BY_EXT[extension];
+  const mime = MIME_BY_EXT[extension.toLowerCase()];
   if (!mime) throw new Error(`Extensión no soportada: ${extension}`);
 
   const [prompt, imageBytes] = await Promise.all([loadPrompt(), readFile(imagePath)]);
 
   const client = getGeminiClient();
   const model = getGeminiModel();
+  const supportsThinking = /gemini-2\.5/i.test(model);
+  const config: Record<string, unknown> = {
+    responseMimeType: "application/json",
+    responseSchema: RESPONSE_SCHEMA as unknown as object,
+    maxOutputTokens: 65536,
+    temperature: 0,
+  };
+  if (supportsThinking) {
+    config.thinkingConfig = { thinkingBudget: 2048 };
+  }
   const response = await client.models.generateContent({
     model,
     contents: [
@@ -51,14 +170,35 @@ export async function analyzeImage(
         ],
       },
     ],
+    config,
   });
 
   const text = response.text ?? "";
   if (!text.trim()) throw new Error("Gemini devolvió una respuesta vacía");
 
-  const json = extractJson(text);
-  const data = furnitureAnalysisSchema.parse(json);
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(text);
+  } catch (err) {
+    const start = text.indexOf("{");
+    const end = text.lastIndexOf("}");
+    if (start !== -1 && end !== -1 && end > start) {
+      try {
+        parsed = JSON.parse(text.slice(start, end + 1));
+      } catch {
+        const finishReason =
+          (response as unknown as { candidates?: Array<{ finishReason?: string }> }).candidates?.[0]
+            ?.finishReason ?? "UNKNOWN";
+        const msg = err instanceof Error ? err.message : String(err);
+        throw new Error(
+          `JSON de Gemini inválido (finishReason=${finishReason}, ${text.length} chars): ${msg}`,
+        );
+      }
+    } else {
+      throw new Error("La respuesta de Gemini no contiene un objeto JSON");
+    }
+  }
+
+  const data = furnitureAnalysisSchema.parse(parsed);
   return { raw: text, data };
 }
-
-void join;
