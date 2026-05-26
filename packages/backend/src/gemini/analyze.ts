@@ -141,13 +141,14 @@ const RESPONSE_SCHEMA = {
 export async function analyzeImage(
   imagePath: string,
   extension: string,
+  apiKey?: string,
 ): Promise<{ raw: string; data: FurnitureAnalysis }> {
   const mime = MIME_BY_EXT[extension.toLowerCase()];
   if (!mime) throw new Error(`Extensión no soportada: ${extension}`);
 
   const [prompt, imageBytes] = await Promise.all([loadPrompt(), readFile(imagePath)]);
 
-  const client = getGeminiClient();
+  const client = getGeminiClient(apiKey);
   const model = getGeminiModel();
   const supportsThinking = /gemini-2\.5/i.test(model);
   const config: Record<string, unknown> = {

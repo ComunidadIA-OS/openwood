@@ -1,0 +1,17 @@
+# Macro Begin: C:\Users\Oscar\Desktop\OpenWood\test_assembly_record.FCMacro +++++++++++++++++++++++++++++++++++++++++++++++++
+import FreeCAD
+import CommandCreateAssembly
+import CommandInsertLink
+
+# Gui.runCommand('Std_DlgMacroRecord',0)
+### Begin command Assembly_CreateAssembly
+assembly = App.ActiveDocument.addObject("Assembly::AssemblyObject", "Assembly")
+assembly.Type = "Assembly"
+assembly.newObject("Assembly::JointGroup", "Joints")
+# Gui.ActiveDocument.setEdit(assembly)
+# appDoc = App.getDocument('asymmetric_wood_bookcase_assembly')
+# Gui.getDocument(appDoc).ActiveView.setActiveObject('assembly', appDoc.getObject('Assembly'))
+### End command Assembly_CreateAssembly
+# Gui.runCommand('Assembly_Insert',0)
+App.getDocument("asymmetric_wood_bookcase_assembly").saveAs(u"C:/Users/Oscar/Desktop/OpenWood/TestAssembly.FCStd")
+# Macro End: C:\Users\Oscar\Desktop\OpenWood\test_assembly_record.FCMacro +++++++++++++++++++++++++++++++++++++++++++++++++

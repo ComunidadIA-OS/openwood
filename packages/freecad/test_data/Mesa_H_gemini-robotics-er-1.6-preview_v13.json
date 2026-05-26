@@ -1,0 +1,49 @@
+{
+  "furniture_id": "mesa-de-centro-de-nogal",
+  "furniture_name": "Mesa de centro de nogal",
+  "unit": "mm",
+  "pieces": [
+    {
+      "piece_id": "tablero-superior",
+      "name": "Tablero superior",
+      "type": "simple",
+      "shape": "box",
+      "dimensions": {
+        "length": 1400,
+        "height": 800,
+        "width": 45
+      },
+      "features": [
+        {
+          "type": "fillet",
+          "edges": "long_edges",
+          "radius": 20
+        }
+      ],
+      "material": "nogal",
+      "quantity": 1,
+      "original_dimensions": {
+        "length": 1400,
+        "width": 800,
+        "height": 45
+      }
+    },
+    {
+      "piece_id": "panel-soporte-vertical",
+      "name": "Panel soporte vertical",
+      "type": "simple",
+      "shape": "box",
+      "dimensions": {
+        "length": 450,
+        "width": 40,
+        "height": 380
+      },
+      "features": [],
+      "material": "nogal",
+      "quantity": 4
+    }
+  ],
+  "unsupported_pieces": [],
+  "hardware": [],
+  "analysis_notes": "La mesa se compone de un tablero grueso con cantos longitudinales fuertemente redondeados y cuatro paneles verticales que actúan como patas. Se observa que estos paneles están dispuestos en parejas en cada extremo, con un ligero desfase longitudinal entre ellos para proporcionar estabilidad y un efecto estético moderno. No se observa herraje externo, sugiriendo una unión oculta o mediante espigas al tablero superior. Las dimensiones se han estimado basándose en proporciones estándar de una mesa de centro baja de estilo contemporáneo."
+}

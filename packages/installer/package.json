@@ -1,0 +1,28 @@
+{
+  "name": "@openwood/installer",
+  "version": "1.0.0",
+  "private": true,
+  "description": "OpenWood - launcher",
+  "main": "server.js",
+  "bin": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "icons": "node scripts/gen-icons.js",
+    "set-icon": "node scripts/set-icon.js",
+    "stage": "node scripts/stage.js",
+    "build:exe": "pkg . --targets node20-win-x64 --output build/OpenWood.exe --icon assets/icon.ico",
+    "hide-console": "node scripts/hide-console.js",
+    "build:all": "npm run icons && npm run stage && npm run build:exe && node scripts/hide-console.js",
+    "installer": "node -e \"require('child_process').execSync('\\\"C:\\\\Program Files (x86)\\\\Inno Setup 6\\\\ISCC.exe\\\" installer/installer.iss', {stdio:'inherit'})\"",
+    "build:installer": "npm run build:all && npm run installer"
+  },
+  "pkg": {
+    "scripts": ["server.js"]
+  },
+  "devDependencies": {
+    "@yao-pkg/pkg": "^5.16.1",
+    "png-to-ico": "^3.0.1",
+    "rcedit": "^5.0.2",
+    "sharp": "^0.34.5"
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(Copy-Item \"C:\\\\Users\\\\Oscar\\\\Desktop\\\\OpenWood\\\\test_env.py\" \"C:\\\\Users\\\\Oscar\\\\AppData\\\\Roaming\\\\FreeCAD\\\\v1-1\\\\Macro\\\\test_env.py\")",
+      "PowerShell(New-Item -ItemType Directory -Force \"C:\\\\Users\\\\Oscar\\\\Desktop\\\\OpenWood\\\\freecad_generator\\\\utils\")",
+      "PowerShell(New-Item -ItemType Directory -Force \"C:\\\\Users\\\\Oscar\\\\Desktop\\\\OpenWood\\\\freecad_generator\\\\generators\")",
+      "PowerShell(New-Item -ItemType Directory -Force \"C:\\\\Users\\\\Oscar\\\\Desktop\\\\OpenWood\\\\freecad_generator\\\\drawings\")",
+      "PowerShell(New-Item -ItemType Directory -Force \"C:\\\\Users\\\\Oscar\\\\Desktop\\\\OpenWood\\\\output\")",
+      "PowerShell(New-Item -ItemType File -Force \"C:\\\\Users\\\\Oscar\\\\Desktop\\\\OpenWood\\\\freecad_generator\\\\__init__.py\")",
+      "PowerShell(New-Item -ItemType File -Force \"C:\\\\Users\\\\Oscar\\\\Desktop\\\\OpenWood\\\\freecad_generator\\\\utils\\\\__init__.py\")",
+      "PowerShell(New-Item -ItemType File -Force \"C:\\\\Users\\\\Oscar\\\\Desktop\\\\OpenWood\\\\freecad_generator\\\\generators\\\\__init__.py\")",
+      "PowerShell(New-Item -ItemType File -Force \"C:\\\\Users\\\\Oscar\\\\Desktop\\\\OpenWood\\\\freecad_generator\\\\drawings\\\\__init__.py\")",
+      "Bash(python test_validator.py test_data/bookcase.json)",
+      "Bash(python test_validator.py test_data/TestStool_Angle.json)",
+      "Bash(python test_validator.py test_data/Table_4.json)",
+      "Bash(python test_validator.py test_data/norraker_bench.json)",
+      "Bash(python _migrate_angle_cut.py test_data/TestStool_Angle.json test_data/Table_3.json)",
+      "Bash(python test_validator.py test_data/Table_3.json)",
+      "WebFetch(domain:github.com)",
+      "WebSearch",
+      "Bash(findstr /i \"freecad:editable\")",
+      "Bash(\"C:\\\\Program Files\\\\FreeCAD 1.1\\\\bin\\\\python.exe\" -c \"import pypdf; print\\('pypdf', pypdf.__version__\\)\")",
+      "Bash(\"C:\\\\Program Files\\\\FreeCAD 1.1\\\\bin\\\\python.exe\" -c \"import PyPDF2; print\\('PyPDF2', PyPDF2.__version__\\)\")",
+      "Bash(mkdir -p \"C:\\\\Users\\\\Oscar\\\\Desktop\\\\OpenWood\\\\freecad_generator\\\\drawings\\\\templates\" && cp \"C:\\\\Program Files\\\\FreeCAD 1.1\\\\data\\\\Mod\\\\TechDraw\\\\Templates\\\\ISO\\\\A4_Landscape_ISO5457_minimal.svg\" \"C:\\\\Users\\\\Oscar\\\\Desktop\\\\OpenWood\\\\freecad_generator\\\\drawings\\\\templates\\\\A4_Landscape_ISO5457_minimal.svg\")",
+      "Bash(python -m pip --version)",
+      "Bash(python -m pip install google-genai --target \"C:\\\\Users\\\\Oscar\\\\Desktop\\\\OpenWood\\\\lib\" --upgrade --quiet)",
+      "Bash(python -c ' *)",
+      "Bash(python -X utf8 -c ' *)",
+      "Bash(cp \"C:/Users/Oscar/Desktop/OpenWood/output/antique-pine-commode/armrest.glb\" \"C:/Users/Oscar/Desktop/OpenWood/for_frontend/samples/armrest.glb\" && cp \"D:/HackatonTests/Shader_Pine_01.json\" \"C:/Users/Oscar/Desktop/OpenWood/for_frontend/shaders/Shader_Pine_01.json\" && ls -la \"C:/Users/Oscar/Desktop/OpenWood/for_frontend/samples\" \"C:/Users/Oscar/Desktop/OpenWood/for_frontend/shaders\")"
+    ]
+  }
+}

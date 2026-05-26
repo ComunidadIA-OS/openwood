@@ -1,0 +1,27 @@
+# Lista de modelos de Gemini disponibles.
+# El marcado con '*' al inicio es el activo (con o sin espacio detrás).
+# Para cambiar, mueve el asterisco a otra línea.
+# Texto tras '#' es comentario y se ignora.
+
+# ── Generación 3.x (preview) ───────────────────────────────────────────────
+  gemini-3.1-pro-preview        # Lo más potente, en preview, más caro y lento
+  gemini-3-pro-preview          # Pro v3 (versión anterior a 3.1)
+  gemini-3.5-flash              # Flash v3.5, buen compromiso calidad/coste
+  gemini-3.1-flash-lite         # Flash-Lite v3.1, rápido y barato
+
+# ── Generación 2.5 (estable) ───────────────────────────────────────────────
+gemini-2.5-pro                # Default estable, calidad alta
+  gemini-2.5-flash              # Mid-size estable, rápido y barato
+  gemini-2.5-flash-lite         # El más barato estable, para lotes
+
+# ── Generación 2.0 (legacy) ────────────────────────────────────────────────
+  gemini-2.0-flash              # Legacy v2, no usar salvo reproducir resultados
+  gemini-2.0-flash-lite         # Legacy v2 lite
+
+# ── Alias dinámicos (apuntan al último de cada tier) ───────────────────────
+  gemini-pro-latest             # Siempre el Pro más reciente en producción
+  gemini-flash-latest           # Siempre el Flash más reciente
+  gemini-flash-lite-latest      # Siempre el Flash-Lite más reciente
+
+
+*gemini-robotics-er-1.6-preview

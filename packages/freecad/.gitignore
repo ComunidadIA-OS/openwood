@@ -1,0 +1,19 @@
+# Secretos
+.gemini_key
+
+# Python
+__pycache__/
+*.pyc
+
+# FreeCAD
+*.FCStd1
+*.FCBak
+
+# Output generado
+output/
+
+# Dependencias locales (se reinstalan con pip --target lib/)
+lib/
+
+# Backups locales pre-normalización (puntos de retorno manuales)
+.backup_*/
