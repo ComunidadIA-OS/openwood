@@ -146,6 +146,8 @@ export default function ListaPiezas() {
   const planosMut = useGenerarPlanos(proyectoId);
   const glbsMut = useGenerarGlbs(proyectoId);
   const [glbReady, setGlbReady] = useState<Set<number>>(new Set());
+  const preloadRef = useRef(false);
+  const { mutateAsync: triggerGlbs } = glbsMut;
 
   const piezasOnly = useMemo(
     () => piezas.filter((p) => p.tipo !== "herraje"),
@@ -173,6 +175,26 @@ export default function ListaPiezas() {
   const deleteDialogRef = useRef<HTMLDialogElement>(null);
   const planosDialogRef = useRef<HTMLDialogElement>(null);
   const model3dDialogRef = useRef<HTMLDialogElement>(null);
+
+  // Preload silencioso de GLBs: en cuanto haya piezas estructurales, lanza FreeCAD
+  // en background para que al pulsar "Ver modelo 3D" ya estén listos.
+  useEffect(() => {
+    if (preloadRef.current) return;
+    if (piezasOnly.length === 0) return;
+    if (!Number.isFinite(proyectoId)) return;
+    preloadRef.current = true;
+    triggerGlbs()
+      .then((result) => {
+        const ready = new Set(
+          result.piezas.filter((x) => x.glb_url).map((x) => x.pieza_id),
+        );
+        setGlbReady(ready);
+      })
+      .catch(() => {
+        // Silencio: el flujo manual desde el ojo dispara su propio toast si falla.
+        preloadRef.current = false;
+      });
+  }, [piezasOnly.length, proyectoId, triggerGlbs]);
 
   useEffect(() => {
     const d = editDialogRef.current;
@@ -311,6 +333,9 @@ export default function ListaPiezas() {
                       onViewModel={async () => {
                         setModel3dOpen(p);
                         if (glbReady.has(p.id)) return;
+                        // Si el preload ya está en marcha, el visor muestra el fallback
+                        // mientras tanto y se actualiza solo cuando termine.
+                        if (glbsMut.isPending) return;
                         const toastId = toast.loading("Generando .glb con FreeCAD…");
                         try {
                           const result = await glbsMut.mutateAsync();

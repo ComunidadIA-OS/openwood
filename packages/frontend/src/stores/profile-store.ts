@@ -1,5 +1,4 @@
 import { create } from "zustand";
-import { persist } from "zustand/middleware";
 
 export type Profile = {
   userName: string;
@@ -16,13 +15,8 @@ type ProfileState = {
   clearProfile: () => void;
 };
 
-export const useProfileStore = create<ProfileState>()(
-  persist(
-    (set) => ({
-      profile: null,
-      setProfile: (profile) => set({ profile }),
-      clearProfile: () => set({ profile: null }),
-    }),
-    { name: "openwood_profile" },
-  ),
-);
+export const useProfileStore = create<ProfileState>()((set) => ({
+  profile: null,
+  setProfile: (profile) => set({ profile }),
+  clearProfile: () => set({ profile: null }),
+}));

@@ -2,24 +2,21 @@ import { spawn } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
-import { FREECAD_EXE, FREECAD_OUTPUT_DIR } from "./generate_drawings.js";
+import { FREECAD_CMD_EXE, FREECAD_OUTPUT_DIR } from "./generate_drawings.js";
 
 const FREECAD_TIMEOUT_MS = 10 * 60 * 1000;
 
+// Payload Python para freecadcmd.exe (sin GUI). Solo usa modulos no-Gui
+// (Part, Import, MeshPart, Mesh). El script termina con sys.exit() para que
+// el proceso vuelva sin esperar a un bucle de eventos Qt.
 const PY_GENERATE_GLBS = String.raw`
-"""OpenWood GLBs payload (autogenerado por generate_glbs.ts)."""
+"""OpenWood GLBs payload (autogenerado por generate_glbs.ts, headless)."""
 import json
 import os
+import sys
 import traceback
 
 import FreeCAD
-import FreeCADGui  # noqa: F401
-
-try:
-    from PySide2 import QtCore
-except ImportError:
-    from PySide6 import QtCore
-
 import Import
 import Mesh
 import MeshPart
@@ -114,32 +111,26 @@ def run():
     log("OK " + str(ok) + "/" + str(len(pieces)))
 
 
-def main():
+try:
+    run()
+except Exception:
+    print("[glbs] ERROR", flush=True)
+    traceback.print_exc()
     try:
-        run()
+        output_root = os.environ.get("OPENWOOD_OUTPUT_DIR", "")
+        json_path = os.environ.get("OPENWOOD_JSON", "")
+        if output_root and json_path and os.path.isfile(json_path):
+            with open(json_path, "r", encoding="utf-8") as f:
+                fid = json.load(f).get("furniture_id", "_unknown")
+            od = os.path.join(output_root, fid)
+            os.makedirs(od, exist_ok=True)
+            with open(os.path.join(od, "_error.flag"), "w", encoding="utf-8") as f:
+                f.write(traceback.format_exc())
     except Exception:
-        log("ERROR")
-        traceback.print_exc()
-        try:
-            output_root = os.environ.get("OPENWOOD_OUTPUT_DIR", "")
-            json_path = os.environ.get("OPENWOOD_JSON", "")
-            if output_root and json_path and os.path.isfile(json_path):
-                with open(json_path, "r", encoding="utf-8") as f:
-                    fid = json.load(f).get("furniture_id", "_unknown")
-                od = os.path.join(output_root, fid)
-                os.makedirs(od, exist_ok=True)
-                with open(os.path.join(od, "_error.flag"), "w", encoding="utf-8") as f:
-                    f.write(traceback.format_exc())
-        except Exception:
-            pass
-    finally:
-        try:
-            QtCore.QTimer.singleShot(500, lambda: FreeCADGui.getMainWindow().close())
-        except Exception:
-            pass
+        pass
+    sys.exit(1)
 
-
-QtCore.QTimer.singleShot(1500, main)
+sys.exit(0)
 `;
 
 export type GlbsJob = {
@@ -162,7 +153,7 @@ export async function generateGlbs(
   const outputDir = join(FREECAD_OUTPUT_DIR, job.furnitureId);
   mkdirSync(outputDir, { recursive: true });
 
-  await runFreeCAD(scriptPath, {
+  await runFreeCADHeadless(scriptPath, {
     OPENWOOD_JSON: jsonPath,
     OPENWOOD_OUTPUT_DIR: FREECAD_OUTPUT_DIR,
   });
@@ -183,10 +174,11 @@ export async function generateGlbs(
   return { outputDir, piezas };
 }
 
-function runFreeCAD(scriptPath: string, env: Record<string, string>): Promise<void> {
+function runFreeCADHeadless(scriptPath: string, env: Record<string, string>): Promise<void> {
   return new Promise((resolvePromise, rejectPromise) => {
-    const proc = spawn(FREECAD_EXE, [scriptPath], {
+    const proc = spawn(FREECAD_CMD_EXE, [scriptPath], {
       env: { ...process.env, ...env },
+      windowsHide: true,
     });
 
     let lastError = "";
@@ -200,16 +192,20 @@ function runFreeCAD(scriptPath: string, env: Record<string, string>): Promise<vo
     });
 
     const killTimer = setTimeout(() => {
-      try { proc.kill("SIGKILL"); } catch { /* noop */ }
-      rejectPromise(new Error(`FreeCAD excedio ${FREECAD_TIMEOUT_MS / 1000}s`));
+      try {
+        proc.kill("SIGKILL");
+      } catch {
+        /* noop */
+      }
+      rejectPromise(new Error(`freecadcmd excedio ${FREECAD_TIMEOUT_MS / 1000}s`));
     }, FREECAD_TIMEOUT_MS);
 
     proc.on("error", (err) => {
       clearTimeout(killTimer);
       rejectPromise(
         new Error(
-          `No se pudo lanzar FreeCAD en ${FREECAD_EXE}: ${err.message}. ` +
-            `Define FREECAD_EXE en .env si esta en otra ruta.`,
+          `No se pudo lanzar freecadcmd en ${FREECAD_CMD_EXE}: ${err.message}. ` +
+            `Define FREECAD_CMD_EXE en .env si esta en otra ruta.`,
         ),
       );
     });
@@ -217,7 +213,8 @@ function runFreeCAD(scriptPath: string, env: Record<string, string>): Promise<vo
     proc.on("close", (code) => {
       clearTimeout(killTimer);
       if (code === 0 || code === null) resolvePromise();
-      else rejectPromise(new Error(`FreeCAD termino con codigo ${code}: ${lastError.slice(-200)}`));
+      else
+        rejectPromise(new Error(`freecadcmd termino con codigo ${code}: ${lastError.slice(-200)}`));
     });
   });
 }

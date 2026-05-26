@@ -2,14 +2,17 @@ import { type FormEvent, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 
 import PageHeader from "@/components/PageHeader";
+import { useSaveTaller } from "@/hooks/taller";
 import { useProfileStore } from "@/stores/profile-store";
 
 const inputClass =
   "flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none";
 
+const MAX_LOGO_BYTES = 1_500_000;
+
 export default function Perfil() {
   const profile = useProfileStore((s) => s.profile);
-  const setProfile = useProfileStore((s) => s.setProfile);
+  const saveTaller = useSaveTaller();
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const [userName, setUserName] = useState(profile?.userName ?? "");
@@ -32,6 +35,11 @@ export default function Perfil() {
   function handleLogoUpload(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
     if (!file) return;
+    if (file.size > MAX_LOGO_BYTES) {
+      toast.error("El logo no puede pasar de 1,5 MB");
+      if (fileInputRef.current) fileInputRef.current.value = "";
+      return;
+    }
     const reader = new FileReader();
     reader.onload = (ev) => setLogo(String(ev.target?.result ?? ""));
     reader.readAsDataURL(file);
@@ -42,20 +50,20 @@ export default function Perfil() {
     if (fileInputRef.current) fileInputRef.current.value = "";
   }
 
-  function handleSubmit(e: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     try {
-      setProfile({
-        userName: userName.trim(),
-        workshopName: workshopName.trim(),
-        phone: phone.trim(),
+      await saveTaller.mutateAsync({
+        nombre_personal: userName.trim(),
+        nombre_empresa: workshopName.trim(),
+        telefono: phone.trim(),
         email: email.trim(),
-        address: address.trim(),
+        direccion: address.trim(),
         logo,
       });
       toast.success("Cambios guardados");
-    } catch {
-      toast.error("La imagen es demasiado grande. Usa un logo más pequeño.");
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "No se ha podido guardar el perfil");
     }
   }
 
@@ -194,10 +202,20 @@ export default function Perfil() {
               </p>
               <button
                 type="submit"
-                className="inline-flex h-10 shrink-0 items-center justify-center gap-2 rounded-md bg-primary px-6 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
+                disabled={saveTaller.isPending}
+                className="inline-flex h-10 shrink-0 items-center justify-center gap-2 rounded-md bg-primary px-6 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-50"
               >
-                <i className="ph-bold ph-check" />
-                Guardar cambios
+                {saveTaller.isPending ? (
+                  <>
+                    <i className="ph-bold ph-circle-notch animate-spin" />
+                    Guardando…
+                  </>
+                ) : (
+                  <>
+                    <i className="ph-bold ph-check" />
+                    Guardar cambios
+                  </>
+                )}
               </button>
             </div>
           </form>

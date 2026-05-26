@@ -37,5 +37,5 @@ export function useGenerarGlbs(proyectoId: number) {
 }
 
 export function glbUrlForPieza(proyectoId: number, piezaId: number): string {
-  return `/api/proyectos/${proyectoId}/glbs/${piezaId}.glb`;
+  return `/api/proyectos/${proyectoId}/glbs/${piezaId}/file`;
 }

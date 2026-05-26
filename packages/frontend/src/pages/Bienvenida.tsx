@@ -2,26 +2,33 @@ import { type FormEvent, useState } from "react";
 import { useNavigate } from "react-router";
 import { toast } from "sonner";
 
-import { useProfileStore } from "@/stores/profile-store";
+import { useSaveTaller } from "@/hooks/taller";
 
 export default function Bienvenida() {
   const navigate = useNavigate();
-  const setProfile = useProfileStore((s) => s.setProfile);
+  const saveTaller = useSaveTaller();
   const [userName, setUserName] = useState("");
   const [workshopName, setWorkshopName] = useState("");
 
-  function handleSubmit(e: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    setProfile({
-      userName: userName.trim(),
-      workshopName: workshopName.trim(),
-      phone: "",
-      email: "",
-      address: "",
-      logo: "",
-    });
-    toast.success(`¡Hola ${userName.trim().split(" ")[0]}!`);
-    navigate("/", { replace: true });
+    const nombre_personal = userName.trim();
+    const nombre_empresa = workshopName.trim();
+    if (!nombre_personal || !nombre_empresa) return;
+    try {
+      await saveTaller.mutateAsync({
+        nombre_personal,
+        nombre_empresa,
+        telefono: "",
+        email: "",
+        direccion: "",
+        logo: "",
+      });
+      toast.success(`¡Hola ${nombre_personal.split(" ")[0]}!`);
+      navigate("/", { replace: true });
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Error al guardar el perfil");
+    }
   }
 
   return (
@@ -85,10 +92,20 @@ export default function Bienvenida() {
 
           <button
             type="submit"
-            className="mt-2 inline-flex h-11 w-full items-center justify-center gap-2 rounded-md bg-primary px-6 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
+            disabled={saveTaller.isPending}
+            className="mt-2 inline-flex h-11 w-full items-center justify-center gap-2 rounded-md bg-primary px-6 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-50"
           >
-            Empezar
-            <i className="ph-bold ph-arrow-right" />
+            {saveTaller.isPending ? (
+              <>
+                Guardando…
+                <i className="ph-bold ph-circle-notch animate-spin" />
+              </>
+            ) : (
+              <>
+                Empezar
+                <i className="ph-bold ph-arrow-right" />
+              </>
+            )}
           </button>
         </form>
 

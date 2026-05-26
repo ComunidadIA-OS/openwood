@@ -13,6 +13,7 @@ import { healthRoutes } from "./routes/health.js";
 import { imagenServeRoutes, imagenUploadRoutes } from "./routes/imagen.js";
 import { presupuestosRoutes } from "./routes/presupuestos.js";
 import { proyectosRoutes } from "./routes/proyectos.js";
+import { tallerRoutes } from "./routes/taller.js";
 
 const app = new Hono()
   .use(logger())
@@ -22,6 +23,7 @@ const app = new Hono()
   .use(bodyLimit({ maxSize: 15 * 1024 * 1024 }))
   .route("/health", healthRoutes)
   .route("/clientes", clientesRoutes)
+  .route("/taller", tallerRoutes)
   .route("/proyectos", proyectosRoutes)
   .route("/proyectos", imagenUploadRoutes)
   .route("/proyectos", analizarRoutes)

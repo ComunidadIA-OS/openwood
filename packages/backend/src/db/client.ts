@@ -51,6 +51,21 @@ ensureColumns("piezas", [
   ["descripcion", "TEXT"],
 ]);
 
+// Tabla singleton para el perfil del taller (ver TODO en schema.sql del instalador).
+db.exec(`
+  CREATE TABLE IF NOT EXISTS taller (
+    id              INTEGER PRIMARY KEY CHECK (id = 1),
+    nombre_personal TEXT    NOT NULL,
+    nombre_empresa  TEXT    NOT NULL,
+    telefono        TEXT    DEFAULT '',
+    email           TEXT    DEFAULT '',
+    direccion       TEXT    DEFAULT '',
+    logo            TEXT    DEFAULT '',
+    created_at      TEXT    DEFAULT CURRENT_TIMESTAMP,
+    updated_at      TEXT    DEFAULT CURRENT_TIMESTAMP
+  );
+`);
+
 const clientesCount = (db.prepare("SELECT COUNT(*) AS n FROM clientes").get() as { n: number }).n;
 if (clientesCount === 0) {
   db.exec(readFileSync(join(DB_DIR, "seed.sql"), "utf-8"));

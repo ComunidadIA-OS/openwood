@@ -6,6 +6,13 @@ import { DATA_DIR } from "../db/client.js";
 
 const DEFAULT_FREECAD = "C:\\Program Files\\FreeCAD 1.1\\bin\\freecad.exe";
 export const FREECAD_EXE = process.env.FREECAD_EXE || DEFAULT_FREECAD;
+
+// Version headless (sin GUI) — sirve para los GLBs porque no usan modulos Gui.
+// Para planos seguimos usando la GUI porque TechDrawGui.exportPageAsPdf solo
+// existe alli.
+export const FREECAD_CMD_EXE =
+  process.env.FREECAD_CMD_EXE ||
+  FREECAD_EXE.replace(/freecad\.exe$/i, "freecadcmd.exe");
 export const FREECAD_OUTPUT_DIR =
   process.env.OPENWOOD_OUTPUT_DIR || join(DATA_DIR, "freecad");
 mkdirSync(FREECAD_OUTPUT_DIR, { recursive: true });
@@ -163,19 +170,38 @@ def add_extent_dims(page, view):
         log("  WARN cotas: " + str(e))
 
 
+def _progress(output_dir, piece_id, step):
+    """Escribe a disco el ultimo paso completado. Si FreeCAD crashea nativamente
+    (heap corruption) este fichero indica donde se quedo."""
+    try:
+        path = os.path.join(output_dir, "_progress.flag")
+        with open(path, "w", encoding="utf-8") as f:
+            f.write(piece_id + " :: " + step + "\n")
+            f.flush()
+            try:
+                os.fsync(f.fileno())
+            except Exception:
+                pass
+    except Exception:
+        pass
+
+
 def generate_piece_page(furniture_name, piece, idx, total, output_dir, template):
     piece_id = piece["piece_id"]
     name = piece.get("name", piece_id)
     log("[" + str(idx) + "/" + str(total) + "] " + name)
+    _progress(output_dir, piece_id, "start")
 
     doc = FreeCAD.newDocument(piece_id)
     try:
+        _progress(output_dir, piece_id, "build_shape")
         shape = build_shape(piece)
         part_obj = doc.addObject("Part::Feature", piece_id.replace("-", "_"))
         part_obj.Shape = shape
         part_obj.Label = name
         doc.recompute()
 
+        _progress(output_dir, piece_id, "create_page")
         page = doc.addObject("TechDraw::DrawPage", "Page")
         template_obj = doc.addObject("TechDraw::DrawSVGTemplate", "Template")
         if template:
@@ -184,41 +210,49 @@ def generate_piece_page(furniture_name, piece, idx, total, output_dir, template)
 
         try:
             texts = template_obj.EditableTexts
-            updates = {
-                "title": furniture_name,
-                "Title": furniture_name,
-                "drawing_title": name,
-                "DrawingTitle": name,
-                "drawing_number": piece_id,
-                "DrawingNumber": piece_id,
-                "scale": "1:1",
-                "Scale": "1:1",
-                "sheet_number": str(idx) + " / " + str(total),
-                "SheetNumber": str(idx) + " / " + str(total),
-                "creator": "OpenWood",
-                "Creator": "OpenWood",
-                "part_material": piece.get("material", ""),
-                "Material": piece.get("material", ""),
-                "company": "OpenWood",
-            }
-            for key, val in updates.items():
-                if key in texts:
-                    texts[key] = str(val)
-            template_obj.EditableTexts = texts
+            if isinstance(texts, dict) and texts:
+                updates = {
+                    "title": furniture_name,
+                    "Title": furniture_name,
+                    "drawing_title": name,
+                    "DrawingTitle": name,
+                    "drawing_number": piece_id,
+                    "DrawingNumber": piece_id,
+                    "scale": "1:1",
+                    "Scale": "1:1",
+                    "sheet_number": str(idx) + " / " + str(total),
+                    "SheetNumber": str(idx) + " / " + str(total),
+                    "creator": "OpenWood",
+                    "Creator": "OpenWood",
+                    "part_material": piece.get("material", ""),
+                    "Material": piece.get("material", ""),
+                    "company": "OpenWood",
+                }
+                for key, val in updates.items():
+                    if key in texts:
+                        texts[key] = str(val)
+                template_obj.EditableTexts = texts
         except Exception as e:
             log("  WARN editable texts: " + str(e))
 
         ortho_scale = pick_ortho_scale(piece)
         iso_scale = pick_iso_scale(piece)
 
+        # En FreeCAD 1.1 view.X y view.Y devuelven Quantity (con unidad mm).
+        # Restar un float da "Unit mismatch". Mantenemos los valores como
+        # variables Python locales y los asignamos crudos a cada view.
+        _progress(output_dir, piece_id, "add_views")
         if piece.get("shape") == "cylinder":
+            front_x = (ORTHO_X[0] + ORTHO_X[1]) / 2
+            front_y = (ORTHO_Y[0] + ORTHO_Y[1]) / 2 + 25
+
             front = doc.addObject("TechDraw::DrawViewPart", "Front")
             front.Source = [part_obj]
             front.Direction = FreeCAD.Vector(0, -1, 0)
             front.XDirection = FreeCAD.Vector(1, 0, 0)
             front.Scale = ortho_scale
-            front.X = (ORTHO_X[0] + ORTHO_X[1]) / 2
-            front.Y = (ORTHO_Y[0] + ORTHO_Y[1]) / 2 + 25
+            front.X = front_x
+            front.Y = front_y
             page.addView(front)
 
             top = doc.addObject("TechDraw::DrawViewPart", "Top")
@@ -226,20 +260,20 @@ def generate_piece_page(furniture_name, piece, idx, total, output_dir, template)
             top.Direction = FreeCAD.Vector(0, 0, 1)
             top.XDirection = FreeCAD.Vector(1, 0, 0)
             top.Scale = ortho_scale
-            top.X = front.X
-            top.Y = front.Y - 50
+            top.X = front_x
+            top.Y = front_y - 50
             page.addView(top)
-
-            doc.recompute()
-            add_extent_dims(page, front)
         else:
+            front_x = (ORTHO_X[0] + ORTHO_X[1]) / 2
+            front_y = (ORTHO_Y[0] + ORTHO_Y[1]) / 2 + 20
+
             front = doc.addObject("TechDraw::DrawViewPart", "Front")
             front.Source = [part_obj]
             front.Direction = FreeCAD.Vector(0, -1, 0)
             front.XDirection = FreeCAD.Vector(1, 0, 0)
             front.Scale = ortho_scale
-            front.X = (ORTHO_X[0] + ORTHO_X[1]) / 2
-            front.Y = (ORTHO_Y[0] + ORTHO_Y[1]) / 2 + 20
+            front.X = front_x
+            front.Y = front_y
             page.addView(front)
 
             top = doc.addObject("TechDraw::DrawViewPart", "Top")
@@ -247,8 +281,8 @@ def generate_piece_page(furniture_name, piece, idx, total, output_dir, template)
             top.Direction = FreeCAD.Vector(0, 0, 1)
             top.XDirection = FreeCAD.Vector(1, 0, 0)
             top.Scale = ortho_scale
-            top.X = front.X
-            top.Y = front.Y - 45
+            top.X = front_x
+            top.Y = front_y - 45
             page.addView(top)
 
             right = doc.addObject("TechDraw::DrawViewPart", "Right")
@@ -256,13 +290,9 @@ def generate_piece_page(furniture_name, piece, idx, total, output_dir, template)
             right.Direction = FreeCAD.Vector(-1, 0, 0)
             right.XDirection = FreeCAD.Vector(0, -1, 0)
             right.Scale = ortho_scale
-            right.X = front.X - 55
-            right.Y = front.Y
+            right.X = front_x - 55
+            right.Y = front_y
             page.addView(right)
-
-            doc.recompute()
-            add_extent_dims(page, front)
-            add_extent_dims(page, top)
 
         iso = doc.addObject("TechDraw::DrawViewPart", "Iso")
         iso.Source = [part_obj]
@@ -273,18 +303,42 @@ def generate_piece_page(furniture_name, piece, idx, total, output_dir, template)
         iso.Y = (ISO_Y[0] + ISO_Y[1]) / 2
         page.addView(iso)
 
+        _progress(output_dir, piece_id, "recompute")
         doc.recompute()
-        wait_for_view(iso)
+        _progress(output_dir, piece_id, "wait_hlr")
+        wait_for_view(iso, timeout_s=30.0)
+        # Cotas DESHABILITADAS temporalmente: makeExtentDim parece causar
+        # heap corruption en FreeCAD 1.1 (HLR async + dim object lifecycle).
+        # Las añadiremos cuando aislemos el crash.
+
+        # Drenar la cola de eventos varias veces para que TechDraw acabe HLR
+        # antes de exportar. Cerrar antes de tiempo provoca heap corruption.
+        _progress(output_dir, piece_id, "drain_events_pre_export")
+        app = QApplication.instance()
+        for _ in range(50):
+            if app:
+                app.processEvents()
+            QtCore.QThread.msleep(60)
 
         pdf_path = os.path.join(output_dir, piece_id + ".pdf")
+        _progress(output_dir, piece_id, "export_pdf_call")
         TechDrawGui.exportPageAsPdf(page, pdf_path)
+        _progress(output_dir, piece_id, "export_pdf_done")
+
+        # Esperar despues del export tambien antes de seguir a la siguiente pieza,
+        # para no acumular operaciones en vuelo.
+        for _ in range(20):
+            if app:
+                app.processEvents()
+            QtCore.QThread.msleep(50)
+
+        _progress(output_dir, piece_id, "complete")
         log("  -> " + pdf_path)
         return pdf_path
     finally:
-        try:
-            FreeCAD.closeDocument(doc.Name)
-        except Exception:
-            pass
+        # No cerramos el documento aqui: TechDraw puede tener tareas async
+        # pendientes que hagan use-after-free. FreeCAD limpia al salir del proceso.
+        pass
 
 
 def merge_pdfs(pdf_paths, output_path):

@@ -148,7 +148,7 @@ export const freecadRoutes = new Hono()
           pieza_id: p._db_id,
           piece_id: p.piece_id,
           glb_url: result.piezas.includes(p.piece_id)
-            ? `/api/proyectos/${id}/glbs/${p._db_id}.glb`
+            ? `/api/proyectos/${id}/glbs/${p._db_id}/file`
             : null,
         }),
       );
@@ -163,7 +163,7 @@ export const freecadRoutes = new Hono()
     }
   })
   .get(
-    "/:id/glbs/:piezaId.glb",
+    "/:id/glbs/:piezaId/file",
     zValidator("param", piezaParamSchema),
     async (c) => {
       const { id, piezaId } = c.req.valid("param");
@@ -181,6 +181,7 @@ export const freecadRoutes = new Hono()
         });
       }
       c.header("Content-Type", "model/gltf-binary");
+      c.header("Content-Disposition", `attachment; filename="${piece.piece_id}.glb"`);
       return stream(c, async (s) => {
         const file = createReadStream(glbPath);
         for await (const chunk of file) await s.write(chunk as Buffer);

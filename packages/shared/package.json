@@ -7,7 +7,8 @@
     "./cliente-schemas": "./src/cliente-schemas.ts",
     "./proyecto-schemas": "./src/proyecto-schemas.ts",
     "./furniture-schemas": "./src/furniture-schemas.ts",
-    "./presupuesto-schemas": "./src/presupuesto-schemas.ts"
+    "./presupuesto-schemas": "./src/presupuesto-schemas.ts",
+    "./taller-schemas": "./src/taller-schemas.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit"
