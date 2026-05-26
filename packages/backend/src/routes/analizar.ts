@@ -301,6 +301,8 @@ export const analizarRoutes = new Hono()
 
     const imagePath = join(DATA_DIR, "imagen", `${imagen.id}.${imagen.extension}`);
 
+    const geminiKey = c.req.header("x-gemini-key");
+
     let raw: string;
     let furnitureName: string;
     let analysisNotes: string;
@@ -308,7 +310,7 @@ export const analizarRoutes = new Hono()
     let hardware: HardwareItem[];
     let pieces: Parameters<typeof persistAnalysis>[4];
     try {
-      const { raw: r, data } = await analyzeImage(imagePath, imagen.extension);
+      const { raw: r, data } = await analyzeImage(imagePath, imagen.extension, geminiKey);
       raw = r;
       furnitureName = data.furniture_name;
       analysisNotes = data.analysis_notes;

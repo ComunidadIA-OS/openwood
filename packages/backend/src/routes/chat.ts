@@ -103,7 +103,8 @@ export const chatRoutes = new Hono().post(
     const { question, history } = c.req.valid("json");
 
     const context = buildContext(proyectoId);
-    const client = getGeminiClient();
+    const geminiKey = c.req.header("x-gemini-key");
+    const client = getGeminiClient(geminiKey);
     const model = process.env.GEMINI_CHAT_MODEL || "gemini-2.5-flash";
 
     const turnText = [

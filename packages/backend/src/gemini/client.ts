@@ -1,15 +1,16 @@
 import { GoogleGenAI } from "@google/genai";
 
-let cached: GoogleGenAI | null = null;
+let envCached: GoogleGenAI | null = null;
 
-export function getGeminiClient(): GoogleGenAI {
-  if (cached) return cached;
-  const apiKey = process.env.GEMINI_API_KEY;
-  if (!apiKey) {
-    throw new Error("GEMINI_API_KEY no configurada. Añádela al packages/backend/.env");
+export function getGeminiClient(apiKey?: string): GoogleGenAI {
+  if (apiKey) return new GoogleGenAI({ apiKey });
+  if (envCached) return envCached;
+  const envKey = process.env.GEMINI_API_KEY;
+  if (!envKey) {
+    throw new Error("GEMINI_API_KEY no configurada. Añádela al packages/backend/.env o configúrala en la aplicación");
   }
-  cached = new GoogleGenAI({ apiKey });
-  return cached;
+  envCached = new GoogleGenAI({ apiKey: envKey });
+  return envCached;
 }
 
 export function getGeminiModel(): string {
