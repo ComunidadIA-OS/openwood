@@ -43,13 +43,14 @@ fnm env --use-on-cd --shell powershell | Out-String | Invoke-Expression
 
 ### 2. FreeCAD 1.1
 
-OpenWood usa FreeCAD para generar tanto los planos de corte (PDF) como los modelos 3D (.glb) de cada pieza. Descárgalo desde [freecad.org](https://www.freecad.org/) y déjalo en la ruta por defecto:
-
+OpenWood usa FreeCAD para generar tanto los planos de corte (PDF) como los modelos 3D (.glb) de cada pieza.
+Para desarrollo local — descárgalo desde freecad.org (https://www.freecad.org/downloads.php?lang=es_ES) y déjalo en la ruta por defecto:
 ```
 C:\Program Files\FreeCAD 1.1\bin\freecad.exe
 ```
-
-Si lo tienes en otra ubicación, exporta `FREECAD_EXE` en el `.env` del backend (ver siguiente sección).
+Si lo tienes en otra ubicación, exporta FREECAD_EXE en el .env del backend (ver siguiente sección).
+Para generar el instalador .exe — no necesitas hacer nada extra. El build copia automáticamente los binarios de
+FreeCAD portable desde packages/installer/assets/freecad-portable/, por lo que el usuario final recibe FreeCAD incluido sin necesidad de instalarlo por separado.
 
 ### 3. Dependencias Python de FreeCAD
 
