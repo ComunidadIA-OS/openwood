@@ -34,12 +34,15 @@ Name: "spanish"; MessagesFile: "compiler:Languages\Spanish.isl"
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"; Flags: checkedonce
 
 [Files]
-Source: "..\build\OpenWood.exe";         DestDir: "{app}";               Flags: ignoreversion
-Source: "..\build\icon.ico";             DestDir: "{app}";               Flags: ignoreversion
-Source: "..\build\node.exe";             DestDir: "{app}";               Flags: ignoreversion
-Source: "..\build\backend\*";            DestDir: "{app}\backend";       Flags: ignoreversion recursesubdirs createallsubdirs
-Source: "..\build\frontend\dist\*";      DestDir: "{app}\frontend\dist"; Flags: ignoreversion recursesubdirs createallsubdirs
-Source: "..\build\freecad\*";            DestDir: "{app}\freecad";       Flags: ignoreversion recursesubdirs createallsubdirs
+Source: "..\build\OpenWood.exe";          DestDir: "{app}";                Flags: ignoreversion
+Source: "..\build\icon.ico";              DestDir: "{app}";                Flags: ignoreversion
+Source: "..\build\node.exe";              DestDir: "{app}";                Flags: ignoreversion
+Source: "..\build\backend\*";             DestDir: "{app}\backend";        Flags: ignoreversion recursesubdirs createallsubdirs
+Source: "..\build\frontend\dist\*";       DestDir: "{app}\frontend\dist";  Flags: ignoreversion recursesubdirs createallsubdirs
+Source: "..\build\freecad\*";             DestDir: "{app}\freecad";        Flags: ignoreversion recursesubdirs createallsubdirs
+Source: "..\build\freecad_assets\*";      DestDir: "{app}\freecad_assets"; Flags: ignoreversion recursesubdirs createallsubdirs
+Source: "..\build\freecad_lib\*";         DestDir: "{app}\freecad_lib";    Flags: ignoreversion recursesubdirs createallsubdirs
+Source: "..\build\freecad-bin\*";         DestDir: "{app}\freecad-bin";    Flags: ignoreversion recursesubdirs createallsubdirs
 
 [Icons]
 Name: "{userprograms}\{#MyAppName}";              Filename: "{app}\{#MyAppExeName}"; IconFilename: "{app}\icon.ico"

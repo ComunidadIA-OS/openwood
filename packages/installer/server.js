@@ -30,10 +30,12 @@ const base = typeof process.pkg !== 'undefined'
   ? path.dirname(process.execPath)
   : path.resolve(__dirname, 'build');
 
-const nodeBin     = path.join(base, 'node.exe');
-const backendCjs  = path.join(base, 'backend', 'index.cjs');
+const nodeBin      = path.join(base, 'node.exe');
+const backendCjs   = path.join(base, 'backend', 'index.cjs');
 const frontendDist = path.join(base, 'frontend', 'dist');
-const dataDir     = path.join(os.homedir(), 'AppData', 'Roaming', 'OpenWood');
+const dataDir      = path.join(os.homedir(), 'AppData', 'Roaming', 'OpenWood');
+const freecadExe   = path.join(base, 'freecad-bin', 'bin', 'FreeCAD.exe');
+const freecadCmdExe = path.join(base, 'freecad-bin', 'bin', 'FreeCADCmd.exe');
 
 // ── Logging ───────────────────────────────────────────────────────────────
 const logPath = path.join(dataDir, 'openwood.log');
@@ -122,6 +124,10 @@ async function main() {
       PORT: String(PORT),
       FRONTEND_DIST: frontendDist,
       APP_DATA_DIR: dataDir,
+      ...(fs.existsSync(freecadExe) ? {
+        FREECAD_EXE: freecadExe,
+        FREECAD_CMD_EXE: freecadCmdExe,
+      } : {}),
     },
     detached: false,
     windowsHide: true,

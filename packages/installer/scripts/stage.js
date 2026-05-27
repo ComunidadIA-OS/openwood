@@ -98,4 +98,14 @@ console.log('✓ freecad staged');
 const icoSrc = path.join(root, 'assets', 'icon.ico');
 if (fs.existsSync(icoSrc)) fs.copyFileSync(icoSrc, path.join(buildDir, 'icon.ico'));
 
+// ── 6. FreeCAD portable ────────────────────────────────────────────────────
+const freecadPortableSrc = path.join(root, 'assets', 'freecad-portable');
+if (fs.existsSync(freecadPortableSrc)) {
+  console.log('\n[6/6] Staging FreeCAD portable...');
+  copyDir(freecadPortableSrc, path.join(buildDir, 'freecad-bin'));
+  console.log('✓ freecad-bin staged');
+} else {
+  console.warn('\n[6/6] WARN: assets/freecad-portable/ not found — FreeCAD no estará bundleado');
+}
+
 console.log('\n✅ Staged at:', buildDir);
