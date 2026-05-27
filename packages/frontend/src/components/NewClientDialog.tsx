@@ -1,16 +1,20 @@
 import { type FormEvent, useEffect, useRef, useState } from "react";
+import type { Cliente } from "shared/cliente-schemas";
 import { toast } from "sonner";
 
-import { useCreateCliente } from "@/hooks/clientes";
+import { useCreateCliente, useUpdateCliente } from "@/hooks/clientes";
 
 type Props = {
   open: boolean;
   onClose: () => void;
+  cliente?: Cliente | null;
 };
 
-export default function NewClientDialog({ open, onClose }: Props) {
+export default function NewClientDialog({ open, onClose, cliente }: Props) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const createCliente = useCreateCliente();
+  const updateCliente = useUpdateCliente();
+  const isEdit = Boolean(cliente);
   const [nombre, setNombre] = useState("");
   const [telefono, setTelefono] = useState("");
   const [email, setEmail] = useState("");
@@ -23,33 +27,41 @@ export default function NewClientDialog({ open, onClose }: Props) {
     if (!open && dlg.open) dlg.close();
   }, [open]);
 
-  function reset() {
-    setNombre("");
-    setTelefono("");
-    setEmail("");
-    setDireccion("");
-  }
+  useEffect(() => {
+    if (!open) return;
+    setNombre(cliente?.nombre ?? "");
+    setTelefono(cliente?.telefono ?? "");
+    setEmail(cliente?.email ?? "");
+    setDireccion(cliente?.direccion ?? "");
+  }, [open, cliente]);
 
   function handleClose() {
-    reset();
     onClose();
   }
 
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    const body = {
+      nombre: nombre.trim(),
+      email: email.trim() || undefined,
+      telefono: telefono.trim() || undefined,
+      direccion: direccion.trim() || undefined,
+    };
     try {
-      const cliente = await createCliente.mutateAsync({
-        nombre: nombre.trim(),
-        email: email.trim() || undefined,
-        telefono: telefono.trim() || undefined,
-        direccion: direccion.trim() || undefined,
-      });
-      toast.success(`Cliente "${cliente.nombre}" guardado`);
+      if (isEdit && cliente) {
+        const updated = await updateCliente.mutateAsync({ id: cliente.id, data: body });
+        toast.success(`Cliente "${updated.nombre}" actualizado`);
+      } else {
+        const created = await createCliente.mutateAsync(body);
+        toast.success(`Cliente "${created.nombre}" guardado`);
+      }
       handleClose();
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Error al guardar");
     }
   }
+
+  const pending = createCliente.isPending || updateCliente.isPending;
 
   return (
     <dialog
@@ -60,9 +72,13 @@ export default function NewClientDialog({ open, onClose }: Props) {
       <form onSubmit={handleSubmit} className="flex flex-col">
         <div className="flex items-start justify-between px-6 pt-6 pb-2">
           <div>
-            <h2 className="text-lg font-semibold">Nuevo cliente</h2>
+            <h2 className="text-lg font-semibold">
+              {isEdit ? "Editar cliente" : "Nuevo cliente"}
+            </h2>
             <p className="mt-1 text-sm text-muted-foreground">
-              Solo el nombre es obligatorio. El resto, cuando lo tengas.
+              {isEdit
+                ? "Cambia nombre, correo, teléfono o dirección."
+                : "Solo el nombre es obligatorio. El resto, cuando lo tengas."}
             </p>
           </div>
           <button
@@ -129,10 +145,14 @@ export default function NewClientDialog({ open, onClose }: Props) {
           </button>
           <button
             type="submit"
-            disabled={createCliente.isPending}
+            disabled={pending}
             className="inline-flex h-9 items-center justify-center gap-2 rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-60"
           >
-            {createCliente.isPending ? "Guardando…" : "Guardar cliente"}
+            {pending
+              ? "Guardando…"
+              : isEdit
+                ? "Guardar cambios"
+                : "Guardar cliente"}
             <i className="ph-bold ph-check" />
           </button>
         </div>

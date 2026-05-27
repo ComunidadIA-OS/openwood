@@ -13,6 +13,7 @@ export const proyectoSchema = z.object({
   unit: z.string(),
   analysis_notes: z.string().nullable(),
   has_imagen: z.boolean(),
+  imagen_id: z.number().int().nullable(),
   has_piezas: z.boolean(),
   created_at: z.string(),
 });

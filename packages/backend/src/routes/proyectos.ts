@@ -18,6 +18,7 @@ type ProyectoRow = {
   unit: string;
   analysis_notes: string | null;
   has_imagen: number;
+  imagen_id: number | null;
   has_piezas: number;
   created_at: string;
 };
@@ -33,6 +34,7 @@ function rowToProyecto(row: ProyectoRow): Proyecto {
     unit: row.unit,
     analysis_notes: row.analysis_notes,
     has_imagen: row.has_imagen > 0,
+    imagen_id: row.imagen_id,
     has_piezas: row.has_piezas > 0,
     created_at: row.created_at,
   };
@@ -43,6 +45,8 @@ const SELECT_PROYECTO = `
     p.id, p.cliente_id, c.nombre AS cliente_nombre,
     p.nombre, p.descripcion, p.estado, p.unit, p.analysis_notes, p.created_at,
     (SELECT COUNT(*) FROM imagen i WHERE i.proyecto_id = p.id)            AS has_imagen,
+    (SELECT i.id FROM imagen i WHERE i.proyecto_id = p.id
+       ORDER BY i.id DESC LIMIT 1)                                        AS imagen_id,
     (SELECT COUNT(*) FROM proyecto_piezas pp WHERE pp.proyecto_id = p.id) AS has_piezas
   FROM proyecto p
   JOIN clientes c ON c.id = p.cliente_id

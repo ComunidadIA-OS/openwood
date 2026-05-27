@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import NewClientDialog from "@/components/NewClientDialog";
 import PageHeader from "@/components/PageHeader";
 import { useClientes, useDeleteCliente } from "@/hooks/clientes";
+import { useProyectos } from "@/hooks/proyectos";
 
 function initials(name: string) {
   return name
@@ -17,9 +18,22 @@ function initials(name: string) {
 
 export default function Clientes() {
   const [dialogOpen, setDialogOpen] = useState(false);
+  const [editing, setEditing] = useState<Cliente | null>(null);
   const [search, setSearch] = useState("");
   const { data: clientes = [], isLoading, error } = useClientes();
+  const { data: proyectos = [] } = useProyectos();
   const deleteCliente = useDeleteCliente();
+
+  const proyectosPorCliente = useMemo(() => {
+    const map = new Map<number, { total: number; activos: number }>();
+    for (const p of proyectos) {
+      const entry = map.get(p.cliente_id) ?? { total: 0, activos: 0 };
+      entry.total += 1;
+      if (p.estado === "abierto") entry.activos += 1;
+      map.set(p.cliente_id, entry);
+    }
+    return map;
+  }, [proyectos]);
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -102,6 +116,7 @@ export default function Clientes() {
                     <Th>Cliente</Th>
                     <Th>Teléfono</Th>
                     <Th>Email</Th>
+                    <Th>Proyectos</Th>
                     <th className="h-11 w-20" />
                   </tr>
                 </thead>
@@ -126,11 +141,33 @@ export default function Clientes() {
                         {c.telefono || "—"}
                       </td>
                       <td className="p-4 align-middle text-muted-foreground">{c.email || "—"}</td>
+                      <td className="p-4 align-middle">
+                        {(() => {
+                          const stats = proyectosPorCliente.get(c.id);
+                          if (!stats || stats.total === 0) {
+                            return <span className="text-muted-foreground">Sin proyectos</span>;
+                          }
+                          return (
+                            <div className="flex items-center gap-2">
+                              <span className="font-semibold">{stats.total}</span>
+                              {stats.activos > 0 && (
+                                <>
+                                  <span className="text-xs text-muted-foreground">·</span>
+                                  <span className="inline-flex items-center gap-1 rounded-md border border-primary/20 bg-primary/10 px-2 py-0.5 text-xs font-semibold text-primary">
+                                    <span className="h-1.5 w-1.5 rounded-full bg-primary" />
+                                    {stats.activos} activo{stats.activos === 1 ? "" : "s"}
+                                  </span>
+                                </>
+                              )}
+                            </div>
+                          );
+                        })()}
+                      </td>
                       <td className="p-4 pr-3 text-right align-middle">
                         <div className="flex justify-end gap-1">
                           <button
                             type="button"
-                            onClick={() => toast.info("Editar cliente pendiente")}
+                            onClick={() => setEditing(c)}
                             aria-label="Editar"
                             title="Editar"
                             className="inline-flex h-8 w-8 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
@@ -169,6 +206,11 @@ export default function Clientes() {
       </section>
 
       <NewClientDialog open={dialogOpen} onClose={() => setDialogOpen(false)} />
+      <NewClientDialog
+        open={editing !== null}
+        onClose={() => setEditing(null)}
+        cliente={editing}
+      />
     </>
   );
 }

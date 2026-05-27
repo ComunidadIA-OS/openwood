@@ -147,10 +147,28 @@ export default function Proyectos() {
                       ].join(" ")}
                     >
                       <td className="p-4 align-middle">
-                        <p className="truncate font-semibold">{p.nombre}</p>
-                        {p.descripcion ? (
-                          <p className="truncate text-xs text-muted-foreground">{p.descripcion}</p>
-                        ) : null}
+                        <div className="flex items-center gap-3">
+                          {p.imagen_id ? (
+                            <img
+                              src={`/api/imagen/${p.imagen_id}`}
+                              alt=""
+                              loading="lazy"
+                              className="h-10 w-10 shrink-0 rounded-md bg-muted object-cover"
+                            />
+                          ) : (
+                            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-muted text-muted-foreground">
+                              <i className="ph ph-image text-lg" />
+                            </div>
+                          )}
+                          <div className="min-w-0">
+                            <p className="truncate font-semibold">{p.nombre}</p>
+                            {p.descripcion ? (
+                              <p className="truncate text-xs text-muted-foreground">
+                                {p.descripcion}
+                              </p>
+                            ) : null}
+                          </div>
+                        </div>
                       </td>
                       <td className="p-4 align-middle">{p.cliente_nombre}</td>
                       <td className="p-4 align-middle">
