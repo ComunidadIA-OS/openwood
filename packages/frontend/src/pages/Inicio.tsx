@@ -15,6 +15,7 @@ export default function Inicio() {
           <button
             type="button"
             onClick={() => setDialogOpen(true)}
+            data-tour="nuevo-proyecto"
             className="inline-flex h-9 items-center justify-center gap-2 rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
           >
             <i className="ph-bold ph-plus" />

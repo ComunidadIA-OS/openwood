@@ -2,6 +2,7 @@ import { type FormEvent, useState } from "react";
 import { useNavigate } from "react-router";
 import { toast } from "sonner";
 
+import ApiKeyTutorial from "@/components/ApiKeyTutorial";
 import { useSettingsStore } from "@/stores/settings-store";
 
 export default function ConfigurarApiKey() {
@@ -11,6 +12,7 @@ export default function ConfigurarApiKey() {
 
   const [input, setInput] = useState(geminiApiKey);
   const [visible, setVisible] = useState(false);
+  const [tutorialOpen, setTutorialOpen] = useState(false);
 
   function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -61,7 +63,7 @@ export default function ConfigurarApiKey() {
             </div>
           )}
 
-          <div className="space-y-1.5">
+          <div className="space-y-2.5">
             <label htmlFor="apiKey" className="text-sm font-medium leading-none">
               API Key
             </label>
@@ -107,6 +109,15 @@ export default function ConfigurarApiKey() {
               </button>
             )}
           </div>
+
+          <button
+            type="button"
+            onClick={() => setTutorialOpen(true)}
+            className="mt-2 inline-flex w-full items-center justify-center gap-2 text-xs font-medium text-primary transition-colors hover:text-primary/80 hover:underline"
+          >
+            <i className="ph-bold ph-question text-base" />
+            ¿Cómo consigo mi API key?
+          </button>
         </form>
 
         <p className="mt-5 text-center text-xs text-muted-foreground">
@@ -115,6 +126,8 @@ export default function ConfigurarApiKey() {
           nuestros servidores.
         </p>
       </div>
+
+      <ApiKeyTutorial open={tutorialOpen} onClose={() => setTutorialOpen(false)} />
     </main>
   );
 }
