@@ -16,11 +16,6 @@ const navBottom: Array<
     icon: "ph-compass",
     onClick: () => toast.info("Tour guiado pendiente"),
   },
-  {
-    label: "Ayuda",
-    icon: "ph-question",
-    onClick: () => toast.info("Ayuda pendiente"),
-  },
 ];
 
 const itemBase = "flex w-full items-center gap-2.5 rounded-md px-3 py-2 text-sm transition-colors";

@@ -177,7 +177,6 @@ export default function ListaPiezas() {
   const [addState, setAddState] = useState<AddState>(emptyAdd);
   const [deleteTarget, setDeleteTarget] = useState<Pieza | null>(null);
   const [planosOpen, setPlanosOpen] = useState(false);
-  const [planosSelected, setPlanosSelected] = useState<Set<number>>(new Set());
   const [model3dOpen, setModel3dOpen] = useState<Pieza | null>(null);
 
   const editDialogRef = useRef<HTMLDialogElement>(null);
@@ -419,10 +418,7 @@ export default function ListaPiezas() {
             </div>
             <button
               type="button"
-              onClick={() => {
-                setPlanosSelected(new Set(piezasOnly.map((p) => p.id)));
-                setPlanosOpen(true);
-              }}
+              onClick={() => setPlanosOpen(true)}
               disabled={piezasOnly.length === 0}
               className="inline-flex h-10 shrink-0 items-center justify-center gap-2 rounded-md border border-input bg-background px-4 text-sm font-medium transition-colors hover:bg-accent disabled:cursor-not-allowed disabled:opacity-50"
             >
@@ -650,25 +646,11 @@ export default function ListaPiezas() {
       <PlanosDialog
         ref={planosDialogRef}
         piezas={piezasOnly}
-        selected={planosSelected}
-        onToggle={(piezaId, checked) =>
-          setPlanosSelected((prev) => {
-            const next = new Set(prev);
-            if (checked) next.add(piezaId);
-            else next.delete(piezaId);
-            return next;
-          })
-        }
-        onToggleAll={(checked) =>
-          setPlanosSelected(
-            checked ? new Set(piezasOnly.map((p) => p.id)) : new Set(),
-          )
-        }
         onClose={() => setPlanosOpen(false)}
         generating={planosMut.isPending}
         generatingLabel={planosLabel}
         onGenerate={async () => {
-          if (planosSelected.size === 0) return;
+          if (piezasOnly.length === 0) return;
           const toastId = toast.loading("Generando planos con FreeCAD…");
           try {
             const { pdf_url } = await planosMut.mutateAsync();
@@ -1358,109 +1340,64 @@ const PlanosDialog = forwardLikeRef<
   HTMLDialogElement,
   {
     piezas: Pieza[];
-    selected: Set<number>;
     generating?: boolean;
     generatingLabel?: string;
-    onToggle: (id: number, checked: boolean) => void;
-    onToggleAll: (checked: boolean) => void;
     onClose: () => void;
     onGenerate: () => void;
   }
->(({ piezas, selected, generating = false, generatingLabel, onToggle, onToggleAll, onClose, onGenerate }, ref) => {
-  const allChecked =
-    piezas.length > 0 && piezas.every((p) => selected.has(p.id));
+>(({ piezas, generating = false, generatingLabel, onClose, onGenerate }, ref) => {
   return (
     <dialog
       ref={ref}
       onClose={onClose}
       className="m-auto w-full max-w-md rounded-lg border border-border bg-card p-0 text-card-foreground shadow-lg backdrop:bg-black/50"
     >
-      <header className="flex items-start justify-between px-6 pt-6 pb-2">
-        <div>
-          <h2 className="text-lg font-semibold">Generar planos de corte</h2>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Elige las piezas a incluir. Por cada una se generará un PDF con
-            cotas y plantilla.
+      <header className="px-6 pt-6 pb-2">
+        <h2 className="text-lg font-semibold">Generar planos de corte</h2>
+        <p className="mt-1 text-sm text-muted-foreground">
+          Se generará un PDF con cotas y plantilla para cada pieza estructural
+          del proyecto.
+        </p>
+      </header>
+      <div className="px-6 py-3">
+        <div className="flex items-start gap-3 rounded-md border border-amber-300/60 bg-amber-50 p-4 text-sm text-amber-900">
+          <i className="ph-duotone ph-warning-circle mt-0.5 shrink-0 text-xl" />
+          <p className="leading-relaxed">
+            Vamos a abrir <strong>FreeCAD</strong> para generar los planos.{" "}
+            <strong>No toques nada hasta que finalice.</strong>
           </p>
         </div>
+        <p className="mt-3 px-1 text-xs text-muted-foreground">
+          <i className="ph ph-info align-[-2px]" /> Se incluirán las{" "}
+          {piezas.length} pieza{piezas.length === 1 ? "" : "s"} del proyecto.
+          Los herrajes no necesitan plano de corte.
+        </p>
+      </div>
+      <footer className="flex items-center justify-end gap-2 border-t border-border bg-muted/30 px-6 py-4">
         <button
           type="button"
           onClick={onClose}
-          aria-label="Cerrar"
-          className="inline-flex h-8 w-8 items-center justify-center rounded-md hover:bg-accent"
+          className="inline-flex h-9 items-center justify-center rounded-md border border-input bg-background px-4 text-sm font-medium hover:bg-accent"
         >
-          <i className="ph ph-x text-lg" />
+          Cancelar
         </button>
-      </header>
-      <div className="px-6 py-3">
-        <label className="mb-2 flex cursor-pointer items-center gap-2.5 rounded-md bg-muted/40 px-3 py-2.5">
-          <input
-            type="checkbox"
-            checked={allChecked}
-            onChange={(e) => onToggleAll(e.target.checked)}
-            className="h-4 w-4 cursor-pointer accent-primary"
-          />
-          <span className="text-sm font-semibold">Seleccionar todas</span>
-        </label>
-        <ul className="space-y-1">
-          {piezas.map((p) => (
-            <li key={p.id}>
-              <label className="flex cursor-pointer items-center justify-between gap-3 rounded-md px-3 py-2.5 hover:bg-muted/40">
-                <span className="flex items-center gap-2.5">
-                  <input
-                    type="checkbox"
-                    checked={selected.has(p.id)}
-                    onChange={(e) => onToggle(p.id, e.target.checked)}
-                    className="h-4 w-4 cursor-pointer accent-primary"
-                  />
-                  <i
-                    className={`text-muted-foreground ${p.radio > 0 ? "ph ph-cylinder" : "ph ph-cube"}`}
-                  />
-                  <span className="text-sm">{p.nombre ?? "—"}</span>
-                </span>
-                <span className="text-xs text-muted-foreground tabular-nums">
-                  × {p.cantidad}
-                </span>
-              </label>
-            </li>
-          ))}
-        </ul>
-        <p className="mt-3 px-3 text-xs text-muted-foreground">
-          <i className="ph ph-info align-[-2px]" /> Los herrajes no necesitan
-          plano de corte.
-        </p>
-      </div>
-      <footer className="flex items-center justify-between gap-2 border-t border-border bg-muted/30 px-6 py-4">
-        <span className="text-xs text-muted-foreground">
-          {selected.size} pieza{selected.size === 1 ? "" : "s"} seleccionada
-          {selected.size === 1 ? "" : "s"}
-        </span>
-        <div className="flex gap-2">
-          <button
-            type="button"
-            onClick={onClose}
-            className="inline-flex h-9 items-center justify-center rounded-md border border-input bg-background px-4 text-sm font-medium hover:bg-accent"
-          >
-            Cancelar
-          </button>
-          <button
-            type="button"
-            onClick={onGenerate}
-            disabled={selected.size === 0 || generating}
-            className="inline-flex h-9 items-center justify-center gap-2 rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-50"
-          >
-            {generating ? (
-              <>
-                <i className="ph-bold ph-circle-notch animate-spin" />{" "}
-                {generatingLabel ?? "Generando…"}
-              </>
-            ) : (
-              <>
-                <i className="ph-bold ph-printer" /> Generar planos
-              </>
-            )}
-          </button>
-        </div>
+        <button
+          type="button"
+          onClick={onGenerate}
+          disabled={piezas.length === 0 || generating}
+          className="inline-flex h-9 items-center justify-center gap-2 rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-50"
+        >
+          {generating ? (
+            <>
+              <i className="ph-bold ph-circle-notch animate-spin" />{" "}
+              {generatingLabel ?? "Generando…"}
+            </>
+          ) : (
+            <>
+              <i className="ph-bold ph-printer" /> Generar planos
+            </>
+          )}
+        </button>
       </footer>
     </dialog>
   );

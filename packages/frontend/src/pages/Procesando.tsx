@@ -11,7 +11,6 @@ const checklistSteps = [
   "Identificando las piezas",
   "Calculando las dimensiones",
   "Reconociendo los materiales",
-  "Generando el presupuesto",
 ];
 
 export default function Procesando() {
