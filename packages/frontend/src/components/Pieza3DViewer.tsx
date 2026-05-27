@@ -3,7 +3,6 @@ import {
   ArcRotateCamera,
   Color3,
   Color4,
-  CubeTexture,
   DirectionalLight,
   Engine,
   HemisphericLight,
@@ -37,7 +36,10 @@ function colorFor(material: string): Color3 {
   return new Color3(v[0], v[1], v[2]);
 }
 
-const SCENE_SCALE = 0.01;
+// Escena en metros: los .glb que produce FreeCAD ya vienen en metros (estandar
+// glTF), asi que el container del GLB usa scaling=1. SCENE_SCALE solo convierte
+// las dimensiones en mm de la pieza (fallback primitive, camera init) a metros.
+const SCENE_SCALE = 0.001;
 
 type Props = {
   pieza: Pieza;
@@ -60,16 +62,7 @@ export default function Pieza3DViewer({ pieza, glbUrl }: Props) {
     });
     const scene = new Scene(engine);
     scene.clearColor = new Color4(0.96, 0.96, 0.96, 1);
-
-    // HDR environment para IBL — sin esto los materiales PBR salen oscuros y planos.
-    // El .env de Babylon es un cubemap pre-filtrado de ~1 MB (carga 1 vez y cachea).
-    const envTexture = CubeTexture.CreateFromPrefilteredData(
-      "https://assets.babylonjs.com/environments/environmentSpecular.env",
-      scene,
-    );
-    scene.environmentTexture = envTexture;
-    scene.environmentIntensity = 1.1;
-    scene.imageProcessingConfiguration.exposure = 1.1;
+    scene.imageProcessingConfiguration.exposure = 1.0;
     scene.imageProcessingConfiguration.contrast = 1.0;
     scene.imageProcessingConfiguration.toneMappingEnabled = true;
 
@@ -95,30 +88,28 @@ export default function Pieza3DViewer({ pieza, glbUrl }: Props) {
     camera.minZ = 0.05;
     camera.maxZ = 500;
 
+    // Sin IBL (quitamos el HDR para evitar dependencia con assets.babylonjs.com
+    // y los errores de carga). Subimos las luces analiticas para compensar.
     const hemi = new HemisphericLight("hemi", new Vector3(0, 1, 0), scene);
-    hemi.intensity = 0.25;
+    hemi.intensity = 0.8;
+    hemi.groundColor = new Color3(0.55, 0.5, 0.45);
     const sun = new DirectionalLight(
       "sun",
       new Vector3(-0.4, -0.8, -0.5),
       scene,
     );
-    sun.intensity = 0.35;
+    sun.intensity = 1.1;
+    const fill = new DirectionalLight(
+      "fill",
+      new Vector3(0.5, -0.3, 0.6),
+      scene,
+    );
+    fill.intensity = 0.5;
 
     const material = new PBRMetallicRoughnessMaterial("mat", scene);
     material.baseColor = colorFor(pieza.material);
     material.metallic = pieza.material === "acero" ? 0.7 : 0.0;
     material.roughness = pieza.material === "acero" ? 0.35 : 0.55;
-
-    const ground = MeshBuilder.CreateGround(
-      "ground",
-      { width: 50, height: 50 },
-      scene,
-    );
-    const groundMat = new PBRMetallicRoughnessMaterial("ground", scene);
-    groundMat.baseColor = new Color3(0.94, 0.94, 0.94);
-    groundMat.metallic = 0;
-    groundMat.roughness = 1;
-    ground.material = groundMat;
 
     function frameCameraOn(meshes: AbstractMesh[]) {
       let min = new Vector3(Infinity, Infinity, Infinity);
@@ -138,17 +129,8 @@ export default function Pieza3DViewer({ pieza, glbUrl }: Props) {
       camera.radius = maxSide * 2.2;
       camera.lowerRadiusLimit = maxSide * 0.8;
       camera.upperRadiusLimit = maxSide * 8;
-      // Ajustar near/far al tamano real evita el z-fighting con el suelo.
-      // Con radius ~maxSide*2 queremos minZ ~maxSide*0.05 y maxZ ~maxSide*100.
-      camera.minZ = Math.max(0.01, maxSide * 0.05);
+      camera.minZ = Math.max(0.001, maxSide * 0.05);
       camera.maxZ = Math.max(camera.minZ * 1000, maxSide * 50);
-      // Empujar el suelo bien por debajo del mesh para que no compita por pixels.
-      ground.position.y = min.y - maxSide * 0.05;
-      ground.scaling = new Vector3(
-        Math.max(1, maxSide * 6),
-        1,
-        Math.max(1, maxSide * 6),
-      );
     }
 
     function buildFallbackMesh() {
@@ -179,23 +161,42 @@ export default function Pieza3DViewer({ pieza, glbUrl }: Props) {
 
     async function loadGlb(url: string) {
       try {
-        const result = await SceneLoader.ImportMeshAsync("", "", url, scene);
+        // pluginExtension obligatorio: la URL del backend (/api/.../file) no
+        // tiene extension, asi que Babylon caeria al loader .babylon por defecto.
+        const result = await SceneLoader.ImportMeshAsync(
+          "",
+          "",
+          url,
+          scene,
+          null,
+          ".glb",
+        );
         if (disposed) return;
 
-        const root = new TransformNode("glbRoot", scene);
-        root.scaling = new Vector3(SCENE_SCALE, SCENE_SCALE, SCENE_SCALE);
+        // El loader de glTF inserta un nodo __root__ con la conversion RHS->LHS
+        // de coord systems. Si reparentamos los meshes fuera de __root__ se
+        // pierde la correccion y los triangulos quedan con winding inverso
+        // (backface culling se come la mitad de la pieza). Conservamos __root__
+        // y lo metemos bajo nuestro container. Sin re-escalado: el .glb ya
+        // viene en metros desde FreeCAD.
+        const root = new TransformNode("glbContainer", scene);
+        const gltfRoot =
+          result.meshes.find((m) => m.name === "__root__") ??
+          scene.getTransformNodeByName("__root__");
+        if (gltfRoot) {
+          gltfRoot.parent = root;
+        }
 
         const realMeshes: AbstractMesh[] = [];
         for (const m of result.meshes) {
           if (!m.getTotalVertices || m.getTotalVertices() === 0) continue;
-          if (
-            !m.parent ||
-            m.parent.name === "__root__" ||
-            m.parent.name === "root"
-          ) {
+          if (!gltfRoot && !m.parent) {
             m.parent = root;
           }
-          if (!m.material) m.material = material;
+          // Forzar nuestro material PBR: el loader de glTF asigna uno por
+          // defecto a cada mesh, asi que `if (!m.material)` nunca dispara y
+          // se perdia el color de madera.
+          m.material = material;
           realMeshes.push(m);
         }
 

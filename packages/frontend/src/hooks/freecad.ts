@@ -1,6 +1,30 @@
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 
 import { api } from "@/api";
+
+export type PlanosProgress =
+  | { phase: "idle" }
+  | { phase: "starting" }
+  | { phase: "piece"; current: number; total: number; name: string }
+  | { phase: "done" }
+  | { phase: "error"; message: string };
+
+export function usePlanosProgress(proyectoId: number, enabled: boolean) {
+  return useQuery({
+    queryKey: ["planos-progress", proyectoId],
+    queryFn: async (): Promise<PlanosProgress> => {
+      const res = await api.proyectos[":id"].planos.progress.$get({
+        param: { id: String(proyectoId) },
+      });
+      if (!res.ok) return { phase: "idle" };
+      return (await res.json()) as PlanosProgress;
+    },
+    enabled,
+    refetchInterval: enabled ? 400 : false,
+    refetchIntervalInBackground: false,
+    staleTime: 0,
+  });
+}
 
 export function useGenerarPlanos(proyectoId: number) {
   return useMutation({

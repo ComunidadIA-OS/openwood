@@ -1,4 +1,12 @@
-import { createReadStream, existsSync, statSync } from "node:fs";
+import {
+  createReadStream,
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  statSync,
+  unlinkSync,
+  writeFileSync,
+} from "node:fs";
 import { join } from "node:path";
 
 import { zValidator } from "@hono/zod-validator";
@@ -25,6 +33,7 @@ type PiezaCtxRow = {
   cantidad: number;
   tipo: string | null;
   descripcion: string | null;
+  features: string | null;
 };
 
 function slugify(input: string, fallback: string): string {
@@ -51,7 +60,7 @@ function buildJob(proyectoId: number): { furnitureId: string; payload: Record<st
   const rows = db
     .prepare(
       `SELECT p.id, p.nombre, p.ancho, p.alto, p.grosor, p.radio, p.material,
-              p.tipo, p.descripcion, pp.cantidad
+              p.tipo, p.descripcion, p.features, pp.cantidad
        FROM piezas p
        JOIN proyecto_piezas pp ON pp.pieza_id = p.id
        WHERE pp.proyecto_id = ? AND p.tipo IS NOT 'herraje'
@@ -76,6 +85,15 @@ function buildJob(proyectoId: number): { furnitureId: string; payload: Record<st
   const pieces = rows.map((row) => {
     const isCylinder = row.radio > 0;
     const slug = uniqueSlug(row.nombre ?? `pieza-${row.id}`, `pieza-${row.id}`);
+    let features: unknown[] = [];
+    if (row.features) {
+      try {
+        const parsed = JSON.parse(row.features);
+        if (Array.isArray(parsed)) features = parsed;
+      } catch {
+        // features corrupto, ignorar
+      }
+    }
     return {
       piece_id: slug,
       _db_id: row.id,
@@ -85,6 +103,7 @@ function buildJob(proyectoId: number): { furnitureId: string; payload: Record<st
       dimensions: isCylinder
         ? { radius: row.radio, height: row.alto }
         : { length: row.ancho, width: row.grosor, height: row.alto },
+      features,
       material: row.material || "pino",
       quantity: row.cantidad,
     };
@@ -105,12 +124,38 @@ function buildJob(proyectoId: number): { furnitureId: string; payload: Record<st
   };
 }
 
+// Progreso de planos: Python escribe a <output_dir>/_progress.json en cada
+// transicion (bypass del stdout buffering de FreeCAD GUI). El GET lee el
+// archivo. El POST resetea al iniciar y escribe "done"/"error" al terminar.
+function progressFilePath(furnitureId: string): string {
+  return join(FREECAD_OUTPUT_DIR, furnitureId, "_progress.json");
+}
+
+function writeProgress(furnitureId: string, state: object): void {
+  const path = progressFilePath(furnitureId);
+  mkdirSync(join(FREECAD_OUTPUT_DIR, furnitureId), { recursive: true });
+  writeFileSync(path, JSON.stringify(state), "utf-8");
+}
+
+function scheduleProgressCleanup(furnitureId: string): void {
+  setTimeout(() => {
+    try {
+      unlinkSync(progressFilePath(furnitureId));
+    } catch {
+      // archivo ya borrado o nunca existio
+    }
+  }, 30_000);
+}
+
 export const freecadRoutes = new Hono()
   .post("/:id/planos", zValidator("param", paramSchema), async (c) => {
     const { id } = c.req.valid("param");
     const job = buildJob(id);
+    writeProgress(job.furnitureId, { phase: "starting" });
     try {
       const { pdfPath } = await generateDrawings(job);
+      writeProgress(job.furnitureId, { phase: "done" });
+      scheduleProgressCleanup(job.furnitureId);
       return c.json({
         proyecto_id: id,
         furniture_id: job.furnitureId,
@@ -119,7 +164,20 @@ export const freecadRoutes = new Hono()
       });
     } catch (err) {
       const message = err instanceof Error ? err.message : "Error generando planos";
+      writeProgress(job.furnitureId, { phase: "error", message });
+      scheduleProgressCleanup(job.furnitureId);
       throw new HTTPException(502, { message });
+    }
+  })
+  .get("/:id/planos/progress", zValidator("param", paramSchema), (c) => {
+    const { id } = c.req.valid("param");
+    c.header("Cache-Control", "no-store");
+    try {
+      const job = buildJob(id);
+      const txt = readFileSync(progressFilePath(job.furnitureId), "utf-8");
+      return c.json(JSON.parse(txt));
+    } catch {
+      return c.json({ phase: "idle" as const });
     }
   })
   .get("/:id/planos/pdf", zValidator("param", paramSchema), async (c) => {
@@ -133,6 +191,7 @@ export const freecadRoutes = new Hono()
     }
     c.header("Content-Type", "application/pdf");
     c.header("Content-Disposition", `attachment; filename="${job.furnitureId}.pdf"`);
+    c.header("Cache-Control", "no-store");
     return stream(c, async (s) => {
       const file = createReadStream(pdfPath);
       for await (const chunk of file) await s.write(chunk as Buffer);
@@ -182,6 +241,7 @@ export const freecadRoutes = new Hono()
       }
       c.header("Content-Type", "model/gltf-binary");
       c.header("Content-Disposition", `attachment; filename="${piece.piece_id}.glb"`);
+      c.header("Cache-Control", "no-store");
       return stream(c, async (s) => {
         const file = createReadStream(glbPath);
         for await (const chunk of file) await s.write(chunk as Buffer);

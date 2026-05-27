@@ -42,7 +42,19 @@ fs.copyFileSync(
   path.join(pkgs, 'backend', 'src', 'gemini', 'furniture_analysis_prompt.md'),
   path.join(backendDst, 'furniture_analysis_prompt.md')
 );
-console.log('✓ backend staged');
+// freecad_assets/ y freecad_lib/ — el codigo del backend los resuelve via
+// import.meta.url como `../../freecad_assets` y `../../freecad_lib`. Con
+// build/backend/index.cjs eso cae en build/freecad_assets y build/freecad_lib.
+copyDir(
+  path.join(pkgs, 'backend', 'freecad_assets'),
+  path.join(buildDir, 'freecad_assets'),
+);
+copyDir(
+  path.join(pkgs, 'backend', 'freecad_lib'),
+  path.join(buildDir, 'freecad_lib'),
+  ['__pycache__'],
+);
+console.log('✓ backend staged (incluye freecad_assets + freecad_lib)');
 
 // ── 3. better-sqlite3 (native module + deps) ───────────────────────────────
 console.log('\n[3/5] Staging better-sqlite3...');

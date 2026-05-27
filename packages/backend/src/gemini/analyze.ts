@@ -37,6 +37,79 @@ const MATERIAL_ENUM = [
   "tablero_alistonado",
 ];
 
+const FEATURE_FILLET_SCHEMA = {
+  type: "object",
+  required: ["type", "edges", "radius"],
+  properties: {
+    type: { type: "string", enum: ["fillet"] },
+    edges: { type: "string", enum: EDGE_ENUM },
+    radius: { type: "number" },
+  },
+} as const;
+
+const FEATURE_CHAMFER_SCHEMA = {
+  type: "object",
+  required: ["type", "edges", "size"],
+  properties: {
+    type: { type: "string", enum: ["chamfer"] },
+    edges: { type: "string", enum: EDGE_ENUM },
+    size: { type: "number" },
+  },
+} as const;
+
+const FEATURE_HOLE_SCHEMA = {
+  type: "object",
+  required: ["type", "subtype", "face", "diameter", "depth", "positions"],
+  properties: {
+    type: { type: "string", enum: ["hole"] },
+    subtype: { type: "string", enum: ["through", "blind"] },
+    face: { type: "string", enum: FACE_ENUM },
+    diameter: { type: "number" },
+    depth: { type: "number" },
+    positions: {
+      type: "array",
+      items: {
+        type: "object",
+        required: ["x", "z"],
+        properties: {
+          x: { type: "number" },
+          z: { type: "number" },
+        },
+      },
+    },
+  },
+} as const;
+
+const FEATURE_ANGLE_CUT_SCHEMA = {
+  type: "object",
+  required: ["type", "face", "tilts"],
+  properties: {
+    type: { type: "string", enum: ["angle_cut"] },
+    face: { type: "string", enum: FACE_ENUM },
+    tilts: {
+      type: "array",
+      items: {
+        type: "object",
+        required: ["axis", "angle", "high_side"],
+        properties: {
+          axis: { type: "string", enum: AXIS_ENUM },
+          angle: { type: "number" },
+          high_side: { type: "string", enum: ["min", "max"] },
+        },
+      },
+    },
+  },
+} as const;
+
+const FEATURE_SCHEMA = {
+  anyOf: [
+    FEATURE_FILLET_SCHEMA,
+    FEATURE_CHAMFER_SCHEMA,
+    FEATURE_HOLE_SCHEMA,
+    FEATURE_ANGLE_CUT_SCHEMA,
+  ],
+} as const;
+
 const RESPONSE_SCHEMA = {
   type: "object",
   required: ["furniture_id", "furniture_name", "unit", "pieces"],
@@ -69,43 +142,7 @@ const RESPONSE_SCHEMA = {
           },
           features: {
             type: "array",
-            items: {
-              type: "object",
-              required: ["type"],
-              properties: {
-                type: { type: "string", enum: ["fillet", "chamfer", "hole", "angle_cut"] },
-                edges: { type: "string", enum: EDGE_ENUM },
-                radius: { type: "number" },
-                size: { type: "number" },
-                subtype: { type: "string", enum: ["through", "blind"] },
-                face: { type: "string", enum: FACE_ENUM },
-                diameter: { type: "number" },
-                depth: { type: "number" },
-                positions: {
-                  type: "array",
-                  items: {
-                    type: "object",
-                    required: ["x", "z"],
-                    properties: {
-                      x: { type: "number" },
-                      z: { type: "number" },
-                    },
-                  },
-                },
-                tilts: {
-                  type: "array",
-                  items: {
-                    type: "object",
-                    required: ["axis", "angle", "high_side"],
-                    properties: {
-                      axis: { type: "string", enum: AXIS_ENUM },
-                      angle: { type: "number" },
-                      high_side: { type: "string", enum: ["min", "max"] },
-                    },
-                  },
-                },
-              },
-            },
+            items: FEATURE_SCHEMA,
           },
         },
       },

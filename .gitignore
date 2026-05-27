@@ -10,3 +10,9 @@ coverage
 !.vscode/settings.json
 !.vscode/extensions.json
 
+# Python deps instaladas con el Python de FreeCAD (pygltflib, pypdf y sus
+# transitivas). Se reinstalan con:
+#   "C:/Program Files/FreeCAD 1.1/bin/python.exe" -m pip install pygltflib pypdf \
+#     --target packages/backend/freecad_lib
+packages/backend/freecad_lib/
+

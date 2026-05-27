@@ -23,6 +23,7 @@ import {
   glbUrlForPieza,
   useGenerarGlbs,
   useGenerarPlanos,
+  usePlanosProgress,
 } from "@/hooks/freecad";
 import { useProyecto } from "@/hooks/proyectos";
 import { fmtEur } from "@/lib/format";
@@ -144,7 +145,16 @@ export default function ListaPiezas() {
   const updateMut = useUpdatePieza(proyectoId);
   const deleteMut = useDeletePieza(proyectoId);
   const planosMut = useGenerarPlanos(proyectoId);
+  const planosProgress = usePlanosProgress(proyectoId, planosMut.isPending);
   const glbsMut = useGenerarGlbs(proyectoId);
+  const planosLabel = (() => {
+    const p = planosProgress.data;
+    if (!p || p.phase === "idle" || p.phase === "starting") return "Comenzando…";
+    if (p.phase === "piece") return `Generando ${p.current}/${p.total}`;
+    if (p.phase === "done") return "Finalizando…";
+    if (p.phase === "error") return "Error";
+    return "Generando…";
+  })();
   const [glbReady, setGlbReady] = useState<Set<number>>(new Set());
   const preloadRef = useRef(false);
   const { mutateAsync: triggerGlbs } = glbsMut;
@@ -656,22 +666,21 @@ export default function ListaPiezas() {
         }
         onClose={() => setPlanosOpen(false)}
         generating={planosMut.isPending}
+        generatingLabel={planosLabel}
         onGenerate={async () => {
           if (planosSelected.size === 0) return;
           const toastId = toast.loading("Generando planos con FreeCAD…");
           try {
             const { pdf_url } = await planosMut.mutateAsync();
-            const res = await fetch(pdf_url);
-            if (!res.ok) throw new Error("No se pudo descargar el PDF");
-            const blob = await res.blob();
-            const url = URL.createObjectURL(blob);
+            // Descarga directa via Content-Disposition del backend (no blob).
+            // Los blob downloads desaparecen a veces en Windows (Defender,
+            // redireccion de OneDrive); un <a href=URL> nativo es mas fiable.
             const a = document.createElement("a");
-            a.href = url;
+            a.href = pdf_url;
             a.download = `${(projectName || "planos").replace(/[^a-z0-9-]+/gi, "-").toLowerCase()}.pdf`;
             document.body.appendChild(a);
             a.click();
             document.body.removeChild(a);
-            URL.revokeObjectURL(url);
             toast.success("Planos generados", { id: toastId });
             setPlanosOpen(false);
           } catch (err) {
@@ -1351,12 +1360,13 @@ const PlanosDialog = forwardLikeRef<
     piezas: Pieza[];
     selected: Set<number>;
     generating?: boolean;
+    generatingLabel?: string;
     onToggle: (id: number, checked: boolean) => void;
     onToggleAll: (checked: boolean) => void;
     onClose: () => void;
     onGenerate: () => void;
   }
->(({ piezas, selected, generating = false, onToggle, onToggleAll, onClose, onGenerate }, ref) => {
+>(({ piezas, selected, generating = false, generatingLabel, onToggle, onToggleAll, onClose, onGenerate }, ref) => {
   const allChecked =
     piezas.length > 0 && piezas.every((p) => selected.has(p.id));
   return (
@@ -1441,7 +1451,8 @@ const PlanosDialog = forwardLikeRef<
           >
             {generating ? (
               <>
-                <i className="ph-bold ph-circle-notch animate-spin" /> Generando…
+                <i className="ph-bold ph-circle-notch animate-spin" />{" "}
+                {generatingLabel ?? "Generando…"}
               </>
             ) : (
               <>
