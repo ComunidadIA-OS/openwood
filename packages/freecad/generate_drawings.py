@@ -8,7 +8,7 @@ import sys
 import os
 import traceback
 
-PROJECT_ROOT = r"C:\Users\Oscar\Desktop\OpenWood"
+PROJECT_ROOT = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, PROJECT_ROOT)
 
 # pypdf está instalado en la carpeta lib/ del proyecto.

@@ -66,19 +66,21 @@ for (const pkg of ['better-sqlite3', 'bindings', 'file-uri-to-path']) {
 }
 console.log('✓ better-sqlite3 staged');
 
-// ── 4. node.exe ────────────────────────────────────────────────────────────
-console.log('\n[4/5] Staging node.exe...');
+// ── 4. node ────────────────────────────────────────────────────────────
+console.log('\n[4/5] Staging node...');
 const nodeSrc = process.execPath;
-fs.copyFileSync(nodeSrc, path.join(buildDir, 'node.exe'));
-console.log('✓ node.exe staged from', nodeSrc);
+const nodeName = process.platform === 'win32' ? 'node.exe' : 'node';
+fs.copyFileSync(nodeSrc, path.join(buildDir, nodeName));
+console.log(`✓ ${nodeName} staged from`, nodeSrc);
 
 // ── 5. freecad ─────────────────────────────────────────────────────────────
 console.log('\n[5/5] Staging freecad...');
 const freecadSrc = path.join(pkgs, 'freecad');
 const freecadDst = path.join(buildDir, 'freecad');
 const FREECAD_FILES = [
-  'analizar_imagen.bat', 'generar_planos.bat', 'gemini_analyze.py',
-  'generate_drawings.py', '.gemini_model',
+  'analizar_imagen.bat', 'generar_planos.bat', 'generar_glbs.bat',
+  'analizar_imagen.sh', 'generar_planos.sh', 'generar_glbs.sh',
+  'gemini_analyze.py', 'generate_drawings.py', 'generate_glbs.py', '.gemini_model',
 ];
 const FREECAD_DIRS = ['freecad_generator', 'lib', 'prompts'];
 const FREECAD_SKIP = ['__pycache__', '.backup_pre_normalize', '.claude', 'test_data', 'output'];

@@ -5,19 +5,21 @@ const path = require('path');
 const fs = require('fs');
 const os = require('os');
 
+const dataDir = process.platform === 'darwin'
+  ? path.join(os.homedir(), 'Library', 'Application Support', 'OpenWood')
+  : path.join(os.homedir(), 'AppData', 'Roaming', 'OpenWood');
+
 process.on('uncaughtException', (err) => {
   try {
-    const d = path.join(os.homedir(), 'AppData', 'Roaming', 'OpenWood');
-    fs.mkdirSync(d, { recursive: true });
-    fs.appendFileSync(path.join(d, 'crash.log'), `[${new Date().toISOString()}] ${err.stack}\n`);
+    fs.mkdirSync(dataDir, { recursive: true });
+    fs.appendFileSync(path.join(dataDir, 'crash.log'), `[${new Date().toISOString()}] ${err.stack}\n`);
   } catch {}
   process.exit(1);
 });
 process.on('unhandledRejection', (reason) => {
   try {
-    const d = path.join(os.homedir(), 'AppData', 'Roaming', 'OpenWood');
-    fs.mkdirSync(d, { recursive: true });
-    fs.appendFileSync(path.join(d, 'crash.log'), `[${new Date().toISOString()}] REJECTION: ${reason}\n`);
+    fs.mkdirSync(dataDir, { recursive: true });
+    fs.appendFileSync(path.join(dataDir, 'crash.log'), `[${new Date().toISOString()}] REJECTION: ${reason}\n`);
   } catch {}
   process.exit(1);
 });
@@ -30,12 +32,12 @@ const base = typeof process.pkg !== 'undefined'
   ? path.dirname(process.execPath)
   : path.resolve(__dirname, 'build');
 
-const nodeBin      = path.join(base, 'node.exe');
+const isWin = process.platform === 'win32';
+const nodeBin      = path.join(base, isWin ? 'node.exe' : 'node');
 const backendCjs   = path.join(base, 'backend', 'index.cjs');
 const frontendDist = path.join(base, 'frontend', 'dist');
-const dataDir      = path.join(os.homedir(), 'AppData', 'Roaming', 'OpenWood');
-const freecadExe   = path.join(base, 'freecad-bin', 'bin', 'FreeCAD.exe');
-const freecadCmdExe = path.join(base, 'freecad-bin', 'bin', 'FreeCADCmd.exe');
+const freecadExe   = path.join(base, 'freecad-bin', 'bin', isWin ? 'FreeCAD.exe' : 'FreeCAD');
+const freecadCmdExe = path.join(base, 'freecad-bin', 'bin', isWin ? 'FreeCADCmd.exe' : 'freecadcmd');
 
 // ── Logging ───────────────────────────────────────────────────────────────
 const logPath = path.join(dataDir, 'openwood.log');
@@ -51,10 +53,14 @@ function log(...args) {
 // ── Kill port ────────────────────────────────────────────────────────────
 function killPort(port) {
   try {
-    execSync(
-      `powershell -Command "Get-NetTCPConnection -LocalPort ${port} -ErrorAction SilentlyContinue | ForEach-Object { Stop-Process -Id $_.OwningProcess -Force -ErrorAction SilentlyContinue }"`,
-      { timeout: 5000, stdio: 'ignore' }
-    );
+    if (process.platform === 'win32') {
+      execSync(
+        `powershell -Command "Get-NetTCPConnection -LocalPort ${port} -ErrorAction SilentlyContinue | ForEach-Object { Stop-Process -Id $_.OwningProcess -Force -ErrorAction SilentlyContinue }"`,
+        { timeout: 5000, stdio: 'ignore' }
+      );
+    } else {
+      execSync(`lsof -ti tcp:${port} -sTCP:LISTEN | xargs kill`, { timeout: 5000, stdio: 'ignore' });
+    }
   } catch {}
 }
 
@@ -80,13 +86,19 @@ function waitReady(port, maxMs) {
 
 // ── Open browser ─────────────────────────────────────────────────────────
 function openBrowser(url) {
-  const opened = ['msedge', 'chrome', 'chromium'].some((browser) => {
-    try {
-      execSync(`start "" "${browser}" "--app=${url}" "--start-fullscreen"`, { stdio: 'ignore' });
-      return true;
-    } catch { return false; }
-  });
-  if (!opened) execSync(`start "" "${url}"`, { stdio: 'ignore' });
+  try {
+    if (process.platform === 'win32') {
+      const opened = ['msedge', 'chrome', 'chromium'].some((browser) => {
+        try { execSync(`start "" "${browser}" "--app=${url}" "--start-fullscreen"`, { stdio: 'ignore' }); return true; }
+        catch { return false; }
+      });
+      if (!opened) execSync(`start "" "${url}"`, { stdio: 'ignore' });
+    } else if (process.platform === 'darwin') {
+      execSync(`open "${url}"`, { stdio: 'ignore' });
+    } else {
+      execSync(`xdg-open "${url}"`, { stdio: 'ignore' });
+    }
+  } catch {}
 }
 
 // ── Check if already running ──────────────────────────────────────────────
@@ -111,7 +123,7 @@ async function main() {
     return;
   }
 
-  if (!fs.existsSync(nodeBin)) { log('ERROR: node.exe not found at', nodeBin); return; }
+  if (!fs.existsSync(nodeBin)) { log('ERROR: node runtime not found at', nodeBin); return; }
   if (!fs.existsSync(backendCjs)) { log('ERROR: backend/index.cjs not found at', backendCjs); return; }
 
   log('Freeing port', PORT);
