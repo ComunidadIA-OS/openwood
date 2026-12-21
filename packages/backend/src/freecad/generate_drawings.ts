@@ -32,7 +32,9 @@ const FREECAD_TEMPLATE_PATH = _resolveBackendAsset(
 // Se pasa via OPENWOOD_LIB_DIR y el Python embebido la antepone a sys.path.
 export const FREECAD_LIB_DIR = _resolveBackendAsset("freecad_lib");
 
-const DEFAULT_FREECAD = "C:\\Program Files\\FreeCAD 1.1\\bin\\freecad.exe";
+const DEFAULT_FREECAD = process.platform === "darwin"
+  ? "/Applications/FreeCAD.app/Contents/Resources/bin/freecad"
+  : "C:\\Program Files\\FreeCAD 1.1\\bin\\freecad.exe";
 export const FREECAD_EXE = process.env.FREECAD_EXE || DEFAULT_FREECAD;
 
 // Version headless (sin GUI) — sirve para los GLBs porque no usan modulos Gui.
@@ -40,7 +42,9 @@ export const FREECAD_EXE = process.env.FREECAD_EXE || DEFAULT_FREECAD;
 // existe alli.
 export const FREECAD_CMD_EXE =
   process.env.FREECAD_CMD_EXE ||
-  FREECAD_EXE.replace(/freecad\.exe$/i, "freecadcmd.exe");
+  (process.platform === "darwin"
+    ? FREECAD_EXE.replace(/\/freecad$/i, "/freecadcmd")
+    : FREECAD_EXE.replace(/freecad\.exe$/i, "freecadcmd.exe"));
 export const FREECAD_OUTPUT_DIR =
   process.env.OPENWOOD_OUTPUT_DIR || join(DATA_DIR, "freecad");
 mkdirSync(FREECAD_OUTPUT_DIR, { recursive: true });
